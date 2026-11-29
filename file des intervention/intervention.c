@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "intervention.h"
+#include "demande/demande.c"
 
 void initialiserFilePriorite(FilePriorite* fp) {
     for (int i = 0; i < 4; i++) {
@@ -60,4 +61,85 @@ void enfilerDemande(FilePriorite* fp, Demande* d) {
     }
 
     f->taille++;
+}
+
+Demande* defilier(File* f){
+    noeuddemande* aux = f->tete;
+    if (aux==NULL){
+        return NULL;
+    }
+    Demande* d= aux->demande;
+    f->tete= aux->suivant;
+    free(aux);
+    if (f->tete==NULL){
+        f->queue=NULL;
+    }
+    f->taille-=1;
+    return d;
+
+}
+
+Demande *defilerProchaine(FilePriorite* fp){
+    int i=0;
+    if (fp==NULL){
+        return NULL;
+    }
+
+    while (i<4 && (&fp->niveaux[i])->taille==0){
+        i+=1;
+    }
+    if (i==4){
+        return NULL;
+    }
+    
+    File* f= &fp->niveaux[i];  
+    Demande* d= defilier(f);
+    return d;
+
+}
+Demande* consulterProchaine(FilePriorite* fp){
+    int i=0;
+    if (fp==NULL){
+        return NULL;
+    }
+    
+
+    while ( i<4 && (&fp->niveaux[i])->taille==0){
+        i+=1;
+    }
+    if (i==4){
+        return NULL;
+    }
+    File* f= &fp->niveaux[i];
+    return f->tete->demande;
+
+}
+
+
+bool retirerDemandeDeLaFile(FilePriorite* fp, int id){
+    int i=0;
+    while (i < 4 && rechercherDemande((&fp->niveaux[i])->tete , id)==NULL)
+    {
+        i+=1;
+    }
+    if (i==4){
+        return false;
+    }
+
+    File* f=&fp->niveaux[i];
+    Demande* D= retirerdemande(&f->tete,id);
+    f->taille-=1;
+    if (f->tete == NULL) {
+        f->queue = NULL;
+    }else{
+        noeuddemande* aux= f->tete;
+        while (aux->suivant!=NULL)
+        {
+            aux=aux->suivant;
+        }
+        f->queue=aux;
+    }
+    
+        return true;
+
 }
