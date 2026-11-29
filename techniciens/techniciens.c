@@ -1,6 +1,10 @@
 #include <stdio.h>
-#include "types.h"
+#include <string.h>
+#include <limits.h>
 #include <stdlib.h>
+#include"techniciens.h"
+#include"types.h"
+
 noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech) {
     noeudtech *nouveau = (noeudtech *)malloc(sizeof(noeudtech));
     if (nouveau == NULL) {
@@ -47,7 +51,7 @@ noeudtech *rechercherTechnicien(noeudtech *noeud, int id) {
 noeudtech *recommanderTechnicien(noeudtech *noeud, const char *specialite) {
     noeudtech *aux = noeud;
     noeudtech *meilleur = NULL;
-    int chargeMin = __INT_MAX__;
+    int chargeMin = INT_MAX;
     while (aux != NULL) {
         if (strcmp(aux->info.specialite, specialite) == 0 && aux->info.charge < chargeMin) {
             chargeMin = aux->info.charge;
