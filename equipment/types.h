@@ -35,10 +35,15 @@ typedef struct Demande {
     Date dateDemande, echeance;            
     int nbSignalements;                    
     StatutDemande statut;
-    struct Demande *suivant;
 } Demande;
-typedef struct { Demande *tete, *queue; int taille; } File; 
+typedef struct noeuddemande {
+    Demande *demande;
+    struct noeuddemande *suivant;
+} noeuddemande;
+
+typedef struct { noeuddemande *tete, *queue; int taille; } File; 
 typedef struct { File niveaux[4]; } FilePriorite;
+
 typedef struct Operation {
     int id, idDemande, idEquipement, idTechnicien;
     Date debut, fin;
@@ -63,5 +68,9 @@ Equipement *rechercherEquipement(noeudeq *noeud, int id);
 void afficherParc(noeudeq *noeud);
 void afficherDetailEquipement(Equipement *eq);
 char *etateq(int etat);
+bool changeretat(noeudeq* noeud, int id,EtatEquipement etat);
+void sauvegarderEquipements(noeudeq *noeud);
+#define FICHIER_EQUIPEMENTS "equipements.dat"
+noeudeq *chargerEquipements();
 
 #endif
