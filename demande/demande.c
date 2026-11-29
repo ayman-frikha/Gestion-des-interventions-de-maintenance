@@ -9,14 +9,14 @@ Priorite calculerPriorite(int criticite, int gravite) {
     if (score >= 8)  return HAUTE;
     if (score >= 4)  return MOYENNE;
     return BASSE;
-};
-Demande *rechercherDemande(Demande *D,int id){
-    Demande *aux=D;
-    while(aux!=NULL && id!=aux->id){
+}
+noeuddemande *rechercherDemande(noeuddemande *D,int id){
+    noeuddemande *aux=D;
+    while(aux!=NULL && id!=aux->demande->id){
         aux=aux->suivant;
     }
     return aux;
-};
+}
 Demande *chercherDoublon( Demande *D,int idEquipement, CodePanne code){
     Demande *aux=D;
     while(aux!=NULL){
@@ -26,4 +26,27 @@ Demande *chercherDoublon( Demande *D,int idEquipement, CodePanne code){
         aux=aux->suivant;
     }
     return NULL;
+}
+
+Demande* retirerdemande(noeuddemande** D, int id){
+    noeuddemande* aux = *D;
+    noeuddemande* prec =NULL;
+
+    while (aux!=NULL && aux->demande->id!=id){
+        prec = aux;
+        aux= aux->suivant;
+    }
+    if (aux==NULL){
+        return NULL;
+    }
+    if (prec==NULL){
+        *D=aux->suivant;
+    }else{
+        prec->suivant = aux->suivant;  
+    }
+
+    Demande* dem = aux->demande;
+    free(aux);
+    return dem;
+ 
 }

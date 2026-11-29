@@ -3,6 +3,7 @@
 #include "../equipment/types.h"
 
 Priorite calculerPriorite(int criticite, int gravite);
-Demande *rechercherDemande(Demande *D,int id);
+noeuddemande *rechercherDemande(noeuddemande *D,int id);
 Demande *chercherDoublon( Demande *D,int idEquipement, CodePanne code);
+Demande* retirerdemande(noeuddemande** D, int id);
 #endif
