@@ -14,7 +14,6 @@ Demande *consulterProchaine(FilePriorite* fp);
 
 
 bool retirerDemandeDeLaFile(FilePriorite* fp, int id);
-bool estFilePrioriteVide(FilePriorite* fp);
 void afficherFilePriorite(FilePriorite* fp);
 
 #endif
