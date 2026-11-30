@@ -5,6 +5,7 @@
 #include"techniciens.h"
 #include"../equipment/types.h"
 #include "../demande/demande.h"
+#include "../file des intervention/intervention.h"
 
 const char* dispototexte(Technicien* tech){
     const char *etat;
@@ -94,4 +95,56 @@ void decrementerCharge(noeudtech *noeud, int id) {
     if (tech != NULL && tech->info.charge > 0) {
         tech->info.charge--;
     }
+}
+Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Operation **listeEnCours,int nouvelIdOp,Date dateDebut) {
+    Demande *prochaine = consulterProchaine(fp);
+    if (prochaine == NULL) {
+        printf("Aucune demande en attente dans la file prioritaire.\n");
+        return NULL;
+    }
+    
+    noeudtech *tech = recommanderTechnicien(listeTech, prochaine->code);
+    if (tech == NULL) {
+        printf("Aucun technicien disponible pour la specialite %s. Demande #%d maintenue en file.\n",
+               CodePannetotext(prochaine->code), prochaine->id);
+        return NULL;
+    }
+    if (comparerDates(dateDebut, prochaine->dateDemande) < 0) {
+        printf("Erreur : la date de debut (%d/%d/%d) est anterieure a la date de la demande (%d/%d/%d).\n",
+               dateDebut.jour, dateDebut.mois, dateDebut.annee,
+               prochaine->dateDemande.jour, prochaine->dateDemande.mois, prochaine->dateDemande.annee);
+        return NULL;
+    }
+    if (comparerDates(dateDebut, prochaine->echeance) > 0) {
+        printf("[ALERTE RETARD] La demande #%d a deja depasse son echeance (%d/%d/%d) !\n",
+               prochaine->id, prochaine->echeance.jour, prochaine->echeance.mois, prochaine->echeance.annee);
+    }
+    
+    Demande *d = defilerProchaine(fp);
+    
+    d->statut = EN_COURS;
+    changeretat(listeEquip, d->idEquipement, EN_MAINTENANCE);
+   
+    incrementerCharge(listeTech, tech->info.id);
+    
+    Operation *op = (Operation *)malloc(sizeof(Operation));
+
+    op->id = nouvelIdOp;
+    op->idDemande = d->id;
+    op->idEquipement = d->idEquipement;
+    op->idTechnicien = tech->info.id;
+    op->debut = dateDebut;
+    op->fin.annee=0;
+    op->fin.mois=0;
+    op->fin.jour=0;
+    op->duree = 0.0;
+    op->cout = 0.0;
+    op->code = d->code;
+    strcpy(op->rapport, "Intervention en cours");
+    op->suivant = *listeEnCours;
+    *listeEnCours = op;
+    printf("Intervention #%d demarree : Demande #%d -> Technicien %s (ID %d).\n",
+           op->id, d->id, tech->info.nom, tech->info.id);
+
+    return op;
 }
