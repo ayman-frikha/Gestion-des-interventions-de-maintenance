@@ -19,8 +19,11 @@ typedef struct noeudequipement{
 }noeudeq;
 typedef struct Technicien {
     int id;
-    char nom[50], specialite[30];
-    int charge;                            
+    char nom[50];
+    CodePanne specialite;
+    int charge;
+    int chargeMax;
+    int disponible;
 } Technicien;
 typedef struct noeudtechnicien{
     Technicien info;

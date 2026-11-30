@@ -4,6 +4,22 @@
 #include <stdlib.h>
 #include"techniciens.h"
 #include"../equipment/types.h"
+#include "../demande/demande.h"
+
+const char* dispototexte(Technicien* tech){
+    const char *etat;
+    if (tech==NULL){
+        return "Inconnu";
+    }
+    if (tech->disponible == 0) {
+        etat = "Absent";
+    } else if (tech->charge >= tech->chargeMax) {
+        etat = "Sature";
+    } else {
+        etat = "Disponible";
+    }
+    return etat;
+}
 
 noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech) {
     noeudtech *nouveau = (noeudtech *)malloc(sizeof(noeudtech));
@@ -13,11 +29,14 @@ noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech) {
 }
 void afficherTechnicien(Technicien *tech) {
     if (tech == NULL) {
-        printf("Technicien non trouvé.\n");
+        printf("Technicien non trouve.\n");
         return;
     }
-    printf("ID: %d\nNom: %s\nSpécialité: %s\nCharge: %d\n",
-           tech->id, tech->nom, tech->specialite, tech->charge);
+    const char* etat= dispototexte(tech);
+
+    printf("ID: %d | Nom: %s | Specialite: %s | Charge: %d/%d | Etat: %s\n",
+           tech->id, tech->nom, CodePannetotext(tech->specialite),
+           tech->charge, tech->chargeMax, etat);
 }
 noeudtech *supprimerTechnicien(noeudtech *noeud, int id) {
     noeudtech *aux = noeud;
@@ -44,7 +63,7 @@ noeudtech *rechercherTechnicien(noeudtech *noeud, int id) {
     }
     return aux;
 }
-noeudtech *recommanderTechnicien(noeudtech* noeud, const char* specialite) {
+noeudtech *recommanderTechnicien(noeudtech* noeud, CodePanne specialite) {
     noeudtech *aux = noeud;
     noeudtech *meilleur = NULL;
     if (aux==NULL){
@@ -53,7 +72,7 @@ noeudtech *recommanderTechnicien(noeudtech* noeud, const char* specialite) {
     }
     int chargeMin = 0;
     while (aux != NULL) {
-        if (strcmp(aux->info.specialite, specialite) == 0) {
+        if (aux->info.disponible ==1 && aux->info.specialite == specialite && aux->info.charge < aux->info.chargeMax) {
             if (meilleur==NULL || aux->info.charge <= chargeMin)
             {
                 chargeMin = aux->info.charge;
