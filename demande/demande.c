@@ -17,7 +17,8 @@ const char* CodePannetotext(CodePanne cp){
     case 1: return "Mecanique";
     case 2: return "Hydraulique";
     case 3: return "Logiciel";
-    default: return "Autre";
+    case 4: return "Autre";
+    default: return "Inconnu";
     }
 }
 const char* prioritetotext(Priorite p){
