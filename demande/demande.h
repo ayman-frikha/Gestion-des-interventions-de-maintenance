@@ -10,4 +10,5 @@ const char* CodePannetotext(CodePanne cp);
 const char* prioritetotext(Priorite p);
 const char* statustotext(StatutDemande sd);
 void afficherdemande(Demande* d);
+int comparerDates(Date d1, Date d2);
 #endif
