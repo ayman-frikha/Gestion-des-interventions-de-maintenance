@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "intervention.h"
-#include "demande/demande.c"
+#include "string.h"
+#include "../demande/demande.h"
 
 void initialiserFilePriorite(FilePriorite* fp) {
     for (int i = 0; i < 4; i++) {
@@ -142,4 +143,23 @@ bool retirerDemandeDeLaFile(FilePriorite* fp, int id){
     
         return true;
 
+}
+
+void afficherFilePriorite(FilePriorite* fp){
+    if (fp==NULL){
+        return;
+    }
+    
+    for (int i = 0; i < 4; i++)
+    {
+        File* f=&fp->niveaux[i];
+        noeuddemande* aux = f->tete;
+        while (aux!=NULL){
+            afficherdemande(aux->demande);
+            aux = aux->suivant;
+            
+        }
+        
+    }
+    
 }
