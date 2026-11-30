@@ -41,6 +41,11 @@ const char* statustotext(StatutDemande sd){
     default: return "Inconnu";
     }
 }
+int comparerDates(Date d1, Date d2) {
+    if (d1.annee != d2.annee) return d1.annee - d2.annee;
+    if (d1.mois != d2.mois)   return d1.mois - d2.mois;
+    return d1.jour - d2.jour;
+}
 noeuddemande *rechercherDemande(noeuddemande *D,int id){
     noeuddemande *aux=D;
     while(aux!=NULL && id!=aux->demande->id){
