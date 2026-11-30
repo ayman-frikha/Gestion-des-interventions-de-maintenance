@@ -4,6 +4,10 @@
 
 Priorite calculerPriorite(int criticite, int gravite);
 noeuddemande *rechercherDemande(noeuddemande *D,int id);
-Demande *chercherDoublon( Demande *D,int idEquipement, CodePanne code);
+Demande* chercherDoublon(noeuddemande* tete, int idEquipement, CodePanne code);
 Demande* retirerdemande(noeuddemande** D, int id);
+const char* CodePannetotext(CodePanne cp);
+const char* prioritetotext(Priorite p);
+const char* statustotext(StatutDemande sd);
+void afficherdemande(Demande* d);
 #endif
