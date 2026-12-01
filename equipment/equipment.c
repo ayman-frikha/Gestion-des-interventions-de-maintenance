@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "types.h"
+#include "equipements.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>

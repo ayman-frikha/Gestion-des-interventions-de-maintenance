@@ -1,6 +1,6 @@
 #ifndef DEMANDE_H
 #define DEMANDE_H
-#include "../equipment/types.h"
+#include "../types.h"
 
 Priorite calculerPriorite(int criticite, int gravite);
 noeuddemande *rechercherDemande(noeuddemande *D,int id);

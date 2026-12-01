@@ -1,7 +1,7 @@
 #ifndef TECHNICIENS_H
 #define TECHNICIENS_H
 #include <stdbool.h>
-#include "../equipment/types.h"
+#include "../types.h"
 
 noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech);
 void afficherTechnicien(Technicien *tech);
