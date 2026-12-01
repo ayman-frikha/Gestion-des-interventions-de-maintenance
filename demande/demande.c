@@ -150,7 +150,8 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     D->statut = EN_ATTENTE;
     D->dateDemande = dateDemande;
     D->echeance = dateDemande;              
-    strcpy(D->description, description);
+    strncpy(D->description, description, sizeof(D->description) - 1);
+    D->description[sizeof(D->description) - 1] = '\0';
 
     noeuddemande *nd = malloc(sizeof(noeuddemande));
     if (nd == NULL) { free(D); return NULL; }

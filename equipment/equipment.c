@@ -175,12 +175,14 @@ noeudeq *chargerEquipements() {
     
     noeudeq* tete=NULL;
     Equipement eq;
+    int etat;
     while (fscanf(f, "%d %s %s %s %d %d %d %d %d %d %d %d %d\n",
         &eq.id , eq.nom, eq.type, eq.localisation,
-        &eq.criticite, &eq.etat,
+        &eq.criticite, &etat,
         &eq.miseEnService.jour, &eq.miseEnService.mois, &eq.miseEnService.annee,
         &eq.derniereIntervention.jour, &eq.derniereIntervention.mois, &eq.derniereIntervention.annee,
         &eq.nbPannes) == 13) {
+        eq.etat = (EtatEquipement)etat;
         tete = ajouterEquipement(tete, eq);
         }
 
