@@ -78,7 +78,7 @@ noeudtech *recommanderTechnicien(noeudtech* noeud, CodePanne specialite) {
     noeudtech *aux = noeud;
     noeudtech *meilleur = NULL;
     if (aux==NULL){
-        printf("il n'ya pas de technicien disponible");
+        printf("il n'ya pas de technicien disponible\n");
         return NULL;  
     }
     int chargeMin = 0;
@@ -121,10 +121,24 @@ void AfficherDetailOperation(Operation *op) {
         printf("Operation inexistante.\n");
         return;
     }
-    printf("  Op #%d | Demande #%d | Equip #%d | Tech #%d | Panne: %s | Debut: %d/%d/%d | Rapport: %s\n",
+
+    printf("  +-------------------------------------------------------------\n");
+    printf("  | Op #%d  [Demande #%d | Equip #%d | Tech #%d | %s]\n",
            op->id, op->idDemande, op->idEquipement, op->idTechnicien,
-           CodePannetotext(op->code),
-           op->debut.jour, op->debut.mois, op->debut.annee, op->rapport);
+           CodePannetotext(op->code));
+
+    if (op->fin.annee == 0) {
+        printf("  | Debut : %d/%d/%d  |  Statut : En cours\n",
+               op->debut.jour, op->debut.mois, op->debut.annee);
+    } else {
+        printf("  | Periode : %d/%d/%d -> %d/%d/%d  |  Duree : %fh  |  Cout : %f DT\n",
+               op->debut.jour, op->debut.mois, op->debut.annee,
+               op->fin.jour, op->fin.mois, op->fin.annee,
+               op->duree, op->cout);
+    }
+
+    printf("  | Rapport : %s\n", op->rapport);
+    printf("  +-------------------------------------------------------------\n");
 }
 void AfficherToutOperation(Pile* p){
     if (p==NULL || p->sommet == NULL){
@@ -177,8 +191,19 @@ Operation* depiler(Pile* p){
     p->taille--;
     free(aux);
     return pointeurdata;
-   
 }
+void libererpile(Pile* p){
+    if (p==NULL){
+        return;
+    }
+    while (!pileestvide(p)){
+        Operation* op = depiler(p);
+        free(op);
+    }
+    free(p);
+}
+//.
+
 operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut) {
     if (pileOp == NULL) {
         printf("Erreur : pile des operations non initialisee.\n");
@@ -236,4 +261,40 @@ operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemande
            op.id, d->id, tech->info.nom, tech->info.id);
 
     return pileOp->sommet;
+}
+bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,int idOp,Date dateFin,float duree,float cout,const char *rapport) {
+    operationnoeud *noeudOp = ChercherOperation(pileOp, idOp);
+    if (noeudOp == NULL) {
+        printf("Erreur : operation #%d introuvable.\n", idOp);
+        return false;
+    }
+
+    Operation *op = &noeudOp->data;
+    if (op->fin.annee != 0) {
+        printf("Erreur : l'operation #%d est deja cloturee.\n", idOp);
+        return false;
+    }
+
+    if (comparerDates(dateFin, op->debut) < 0) {
+        printf("Erreur : la date de fin (%d/%d/%d) est anterieure au debut (%d/%d/%d).\n",
+               dateFin.jour, dateFin.mois, dateFin.annee,
+               op->debut.jour, op->debut.mois, op->debut.annee);
+        return false;
+    }
+    op->fin = dateFin;
+    op->duree = duree;
+    op->cout = cout;
+    if (rapport != NULL && strlen(rapport) > 0) {
+        strcpy(op->rapport, rapport);
+    }
+    noeuddemande *nd = rechercherDemande(listeDemandes, op->idDemande);
+    if (nd != NULL && nd->demande != NULL) {
+        nd->demande->statut = TERMINEE;
+    }
+    changeretat(listeEquip, op->idEquipement, EN_SERVICE);
+    decrementerCharge(listeTech, op->idTechnicien);
+
+    printf("Intervention #%d cloturee avec succes (Duree: %f, Cout: %f DT).\n",
+           op->id, op->duree, op->cout);
+    return true;
 }
