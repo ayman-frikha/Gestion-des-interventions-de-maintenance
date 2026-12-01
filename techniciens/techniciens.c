@@ -39,6 +39,16 @@ void afficherTechnicien(Technicien *tech) {
            tech->id, tech->nom, CodePannetotext(tech->specialite),
            tech->charge, tech->chargeMax, etat);
 }
+void affichertoutTechnicien(noeudtech* tech){
+    noeudtech* aux = tech;
+    if (aux==NULL){
+        printf("Acune information sur les technician\n");
+    }
+    while (aux!=NULL){
+        afficherTechnicien(&aux->info);
+        aux=aux->suivant;
+    }
+}
 noeudtech *supprimerTechnicien(noeudtech *noeud, int id) {
     noeudtech *aux = noeud;
     noeudtech *precedent = NULL;
@@ -129,6 +139,7 @@ void AfficherToutOperation(Operation* op){
 
     }
 }
+
 Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Operation **listeEnCours,int nouvelIdOp,Date dateDebut) {
     Demande *prochaine = consulterProchaine(fp);
     if (prochaine == NULL) {
