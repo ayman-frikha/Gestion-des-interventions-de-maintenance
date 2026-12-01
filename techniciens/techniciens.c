@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
-#include <limits.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include"techniciens.h"
 #include"../equipment/types.h"
 #include "../demande/demande.h"
@@ -139,8 +139,48 @@ void AfficherToutOperation(Operation* op){
 
     }
 }
+//Partie pour les fonction principale de la pile des operation
 
-Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Operation **listeEnCours,int nouvelIdOp,Date dateDebut) {
+Pile* pileinit(){
+    Pile *p = (Pile *)malloc(sizeof(Pile));
+    p->taille=0;
+    p->sommet=NULL;
+    return p;
+}
+bool pileestvide(Pile* p){
+    if (p==NULL || p->sommet==NULL){
+        return true;
+    }
+    return false;
+}
+Pile* empiler(Pile* p,Operation op){
+    if (p==NULL){
+        return NULL;
+    }
+    operationnoeud* nov= (operationnoeud*)malloc(sizeof(operationnoeud));
+    nov->data=op;
+    nov->suivant=p->sommet;
+    p->sommet=nov;
+    p->taille++;
+    return p;
+}
+Operation* depiler(Pile* p){
+    if (p==NULL){
+        return NULL;
+    }
+    if (p->sommet==NULL){
+        return NULL;
+    }
+    operationnoeud* aux=p->sommet;
+    Operation* pointeurdata = (Operation*)malloc(sizeof(Operation));
+    *pointeurdata=p->sommet->data;
+    p->sommet=aux->suivant;
+    p->taille--;
+    free(aux);
+    return pointeurdata;
+   
+}
+Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Operation **ListeOp,int nouvelIdOp,Date dateDebut) {
     Demande *prochaine = consulterProchaine(fp);
     if (prochaine == NULL) {
         printf("Aucune demande en attente dans la file prioritaire.\n");
@@ -185,8 +225,8 @@ Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noe
     op->cout = 0.0;
     op->code = d->code;
     strcpy(op->rapport, "Intervention en cours");
-    op->suivant = *listeEnCours;
-    *listeEnCours = op;
+    op->suivant = *ListeOp;
+    *ListeOp = op;
     printf("Intervention #%d demarree : Demande #%d -> Technicien %s (ID %d).\n",
            op->id, d->id, tech->info.nom, tech->info.id);
 
