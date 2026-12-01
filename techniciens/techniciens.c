@@ -106,16 +106,15 @@ void decrementerCharge(noeudtech *noeud, int id) {
         tech->info.charge--;
     }
 }
-Operation* ChercherOperation(Operation* op, int id){
-    Operation* aux = op;
-    while (aux !=NULL && aux->id !=id){
-        aux=aux->suivant;
-    }
-    if (aux==NULL){
+operationnoeud* ChercherOperation(Pile* p, int id) {
+    if (pileestvide(p)) {
         return NULL;
     }
+    operationnoeud* aux = p->sommet;
+    while (aux != NULL && aux->data.id != id) {
+        aux = aux->suivant;
+    }
     return aux;
-
 }
 void AfficherDetailOperation(Operation *op) {
     if (op == NULL) {
@@ -127,14 +126,14 @@ void AfficherDetailOperation(Operation *op) {
            CodePannetotext(op->code),
            op->debut.jour, op->debut.mois, op->debut.annee, op->rapport);
 }
-void AfficherToutOperation(Operation* op){
-    Operation* aux = op;
-    if (aux == NULL){
+void AfficherToutOperation(Pile* p){
+    if (p==NULL || p->sommet == NULL){
         printf("Acune Operation en cours.\n");
         return;
     }
+    operationnoeud* aux = p->sommet;
     while (aux !=NULL){
-        AfficherDetailOperation(aux);
+        AfficherDetailOperation(&aux->data);
         aux= aux->suivant;
 
     }
