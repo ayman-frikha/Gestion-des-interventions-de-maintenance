@@ -1,7 +1,9 @@
-
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include "demande.h"
+#include "../file des intervention/intervention.h"
+
 Priorite calculerPriorite(int criticite, int gravite) {
     int score = criticite * gravite;   
 
@@ -105,4 +107,85 @@ Demande* retirerdemande(noeuddemande** D, int id){
     free(aux);
     return dem;
  
+}
+int genererId(noeuddemande *listeDemandes)
+{
+    int max = 0;
+    noeuddemande *aux = listeDemandes;
+    while (aux != NULL) {
+        if (aux->demande != NULL && aux->demande->id > max)
+            max = aux->demande->id;
+        aux = aux->suivant;
+    }
+    return max + 1;
+}
+
+Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite *fp,
+                      int idEquipement, CodePanne code, int gravite,
+                      const char *description, Date dateDemande)
+{
+    Equipement *E = rechercherEquipement(parc, idEquipement);
+    if (E == NULL) {
+        printf("Equipement %d introuvable\n", idEquipement);
+        return NULL;
+    }
+
+    Demande *doublon = chercherDoublon(*listeDemandes, idEquipement, code);
+    if (doublon != NULL) {
+        doublon->nbSignalements++;
+        printf("Panne deja declaree (demande %d) : %d signalements\n",
+               doublon->id, doublon->nbSignalements);
+        return doublon;
+    }
+
+    Demande *D = malloc(sizeof(Demande));
+    if (D == NULL) return NULL;
+
+    D->id = genererId(*listeDemandes);
+    D->idEquipement = idEquipement;
+    D->gravite = gravite;
+    D->priorite = calculerPriorite(E->criticite, gravite);
+    D->code = code;
+    D->nbSignalements = 1;
+    D->statut = EN_ATTENTE;
+    D->dateDemande = dateDemande;
+    D->echeance = dateDemande;              
+    strcpy(D->description, description);
+
+    noeuddemande *nd = malloc(sizeof(noeuddemande));
+    if (nd == NULL) { free(D); return NULL; }
+    nd->demande = D;
+    nd->suivant = *listeDemandes;
+    *listeDemandes = nd;
+
+    enfilerDemande(fp, D);
+    E->etat = EN_PANNE;
+    return D;
+}
+
+bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande)
+{
+    noeuddemande *nd = rechercherDemande(listeDemandes, idDemande);
+    if (nd == NULL || nd->demande->statut != EN_ATTENTE) {
+        printf("Impossible d'annuler la demande %d\n", idDemande);
+        return false;
+    }
+    Demande *d = nd->demande;
+
+    retirerDemandeDeLaFile(fp, d->id);
+    d->statut = ANNULEE;
+
+    noeuddemande *aux = listeDemandes;
+    while (aux != NULL) {
+        Demande *x = aux->demande;
+        if (x->idEquipement == d->idEquipement &&
+            (x->statut == EN_ATTENTE || x->statut == EN_COURS))
+            return true;
+        aux = aux->suivant;
+    }
+
+    Equipement *E = rechercherEquipement(parc, d->idEquipement);
+    if (E != NULL && E->etat == EN_PANNE)
+        E->etat = EN_SERVICE;
+    return true;
 }

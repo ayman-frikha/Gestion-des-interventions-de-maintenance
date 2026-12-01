@@ -11,4 +11,9 @@ const char* prioritetotext(Priorite p);
 const char* statustotext(StatutDemande sd);
 void afficherdemande(Demande* d);
 int comparerDates(Date d1, Date d2);
+int genererId(noeuddemande *listeDemandes);
+Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite *fp,
+                      int idEquipement, CodePanne code, int gravite,
+                      const char *description, Date dateDemande);
+bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande);
 #endif
