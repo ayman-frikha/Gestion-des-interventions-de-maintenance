@@ -1,6 +1,6 @@
 #ifndef TECHNICIENS_H
 #define TECHNICIENS_H
-
+#include <stdbool.h>
 #include "../equipment/types.h"
 
 noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech);
@@ -14,6 +14,10 @@ void decrementerCharge(noeudtech *noeud, int id);
 Operation* ChercherOperation(Operation* op, int id);
 void AfficherDetailOperation(Operation *op);
 void AfficherToutOperation(Operation* op);
+Pile* pileinit();
+bool pileestvide(Pile* p);
+Pile* empiler(Pile* p,Operation op);
+Operation* depiler(Pile* p);
 Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip, Operation **listeEnCours,int nouvelIdOp,Date dateDebut);
 
 #endif
