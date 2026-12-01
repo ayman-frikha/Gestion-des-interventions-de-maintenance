@@ -1,7 +1,7 @@
 #ifndef FILE_H
 #define FILE_H
 #include <stdbool.h>
-#include "../equipment/types.h"
+#include "../types.h"
 
 void initialiserFilePriorite(FilePriorite* fp);
 void libererFilePriorite(FilePriorite* fp);

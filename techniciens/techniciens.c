@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include"techniciens.h"
-#include"../equipment/types.h"
+#include "../equipment/equipements.h"
 #include "../demande/demande.h"
 #include "../file des intervention/intervention.h"
 

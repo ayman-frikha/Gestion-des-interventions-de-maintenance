@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "demande.h"
 #include "../file des intervention/intervention.h"
+#include "../equipment/equipements.h"
 
 Priorite calculerPriorite(int criticite, int gravite) {
     int score = criticite * gravite;   
