@@ -32,8 +32,8 @@ void libererFilePriorite(FilePriorite* fp) {
 void enfilerDemande(FilePriorite* fp, Demande* d) {
     if (fp == NULL || d == NULL) 
         return;
-    
-        if (d->statut != EN_ATTENTE) 
+
+    if (d->statut != EN_ATTENTE)
         return;
 
     if (d->priorite < 0 || d->priorite > 3) 
@@ -128,7 +128,7 @@ bool retirerDemandeDeLaFile(FilePriorite* fp, int id){
     }
 
     File* f=&fp->niveaux[i];
-    Demande* D= retirerdemande(&f->tete,id);
+    retirerdemande(&f->tete,id);
     f->taille-=1;
     if (f->tete == NULL) {
         f->queue = NULL;
