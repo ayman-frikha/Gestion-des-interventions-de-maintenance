@@ -85,15 +85,48 @@ noeudtech *recommanderTechnicien(noeudtech* noeud, CodePanne specialite) {
     return meilleur;
 }
 void incrementerCharge(noeudtech *noeud, int id) {
-    noeudtech *tech = rechercherTechnicien(noeud, id);
+    noeudtech* tech = rechercherTechnicien(noeud, id);
     if (tech != NULL) {
         tech->info.charge++;
     }
 }
 void decrementerCharge(noeudtech *noeud, int id) {
-    noeudtech *tech = rechercherTechnicien(noeud, id);
+    noeudtech* tech = rechercherTechnicien(noeud, id);
     if (tech != NULL && tech->info.charge > 0) {
         tech->info.charge--;
+    }
+}
+Operation* ChercherOperation(Operation* op, int id){
+    Operation* aux = op;
+    while (aux !=NULL && aux->id !=id){
+        aux=aux->suivant;
+    }
+    if (aux==NULL){
+        return NULL;
+    }
+    return aux;
+
+}
+void AfficherDetailOperation(Operation *op) {
+    if (op == NULL) {
+        printf("Operation inexistante.\n");
+        return;
+    }
+    printf("  Op #%d | Demande #%d | Equip #%d | Tech #%d | Panne: %s | Debut: %d/%d/%d | Rapport: %s\n",
+           op->id, op->idDemande, op->idEquipement, op->idTechnicien,
+           CodePannetotext(op->code),
+           op->debut.jour, op->debut.mois, op->debut.annee, op->rapport);
+}
+void AfficherToutOperation(Operation* op){
+    Operation* aux = op;
+    if (aux == NULL){
+        printf("Acune Operation en cours.\n");
+        return;
+    }
+    while (aux !=NULL){
+        AfficherDetailOperation(aux);
+        aux= aux->suivant;
+
     }
 }
 Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Operation **listeEnCours,int nouvelIdOp,Date dateDebut) {
