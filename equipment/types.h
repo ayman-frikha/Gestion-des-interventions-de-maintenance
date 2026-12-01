@@ -53,9 +53,13 @@ typedef struct Operation {
     float duree, cout;
     CodePanne code;
     char rapport[200];
-    struct Operation *suivant;
 } Operation;
-typedef struct { Operation *sommet; int taille; } Pile;
+typedef struct operationnoeud{
+    Operation data;
+    struct operationnoeud* suivant;
+}operationnoeud;
+
+typedef struct {operationnoeud *sommet; int taille; } Pile;
 typedef struct PlanPreventif {                                    
     int idEquipement, frequenceJours;
     Date derniere, prochaine;
