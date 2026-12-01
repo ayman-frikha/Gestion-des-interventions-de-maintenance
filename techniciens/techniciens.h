@@ -18,6 +18,5 @@ Pile* pileinit();
 bool pileestvide(Pile* p);
 Pile* empiler(Pile* p,Operation op);
 Operation* depiler(Pile* p);
-Operation *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip, Operation **listeEnCours,int nouvelIdOp,Date dateDebut);
-
+operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut);
 #endif
