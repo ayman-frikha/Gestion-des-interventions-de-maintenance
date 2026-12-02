@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "demande.h"
+#include "../escalade/escalade.h"
 #include "../file des intervention/intervention.h"
 #include "../equipment/equipements.h"
 
@@ -150,7 +151,7 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     D->nbSignalements = 1;
     D->statut = EN_ATTENTE;
     D->dateDemande = dateDemande;
-    D->echeance = dateDemande;              
+    D->echeance = calculerEcheance(dateDemande, D->priorite);
     strncpy(D->description, description, sizeof(D->description) - 1);
     D->description[sizeof(D->description) - 1] = '\0';
 
