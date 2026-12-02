@@ -68,8 +68,8 @@ void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement) {
     if (nbCloturees == 0 && nbEnCours == 0) {
         printf("Aucune intervention enregistree sur cet equipement.\n");
     } else {
-        printf("Bilan Equipement #%d : %d cloturee(s), %d en cours | Duree cumulee : %fh | Cout total : %f DT\n",
-               idEquipement, nbCloturees, nbEnCours, dureeEquip, coutEquip);
+        printf("Bilan Equipement #%d : %d cloturee(s), %d en cours | Duree cumulee : %.1fh | Cout total : %.2f DT\n",
+                idEquipement, nbCloturees, nbEnCours, dureeEquip, coutEquip);
     }
 }
 
