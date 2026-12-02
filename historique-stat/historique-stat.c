@@ -7,6 +7,7 @@
 #include "../types.h"
 #include "../equipment/equipements.h"
 #include "../demande/demande.h"
+#include "../file des intervention/intervention.h"
 
 void afficherHistoriqueOperation(Pile* p) {
     if (p == NULL || p->sommet == NULL) {
@@ -246,4 +247,23 @@ void classementEquipementsParCout(noeudeq *parc, Pile *pileOp) {
     afficherClassementDecroissant(racine,&rang);
 
     libererStatArbre(racine);
+}
+void afficherTableauDeBord(Pile *pileOp, noeudeq *parc, noeuddemande *listeDemandes) {
+    printf("\n============================================================\n");
+    printf("              TABLEAU DE BORD & STATISTIQUES\n");
+    printf("============================================================\n");
+    printf("Duree moyenne des interventions : %.2f h\n", dureeMoyenneInterventions(pileOp));
+    printf("Cout total de maintenance       : %.3f DT\n", coutTotalInterventions(pileOp));
+    printf("Taux de disponibilite du parc   : %.1f %%\n", tauxDisponibiliteParc(parc));
+
+    Equipement *pep = equipementPlusEnPanne(parc);
+    if (pep != NULL && pep->nbPannes > 0) {
+        printf("Equipement le plus en panne     : #%d %s (%d panne(s))\n",
+               pep->id, pep->nom, pep->nbPannes);
+    } else {
+        printf("Equipement le plus en panne     : Aucune panne enregistree\n");
+    }
+
+    interventionsParPriorite(pileOp, listeDemandes);
+    printf("============================================================\n");
 }

@@ -6,6 +6,7 @@
 #include"../types.h"
 #include "../demande/demande.h"
 #include "../file des intervention/intervention.h"
+#include "../equipment/equipements.h"
 
 const char* dispototexte(Technicien* tech){
     const char *etat;
