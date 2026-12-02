@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include"techniciens.h"
-#include "../equipment/equipements.h"
+#include"../types.h"
 #include "../demande/demande.h"
 #include "../file des intervention/intervention.h"
 
@@ -140,9 +140,33 @@ void AfficherDetailOperation(Operation *op) {
     printf("  | Rapport : %s\n", op->rapport);
     printf("  +-------------------------------------------------------------\n");
 }
-void AfficherToutOperation(Pile* p){
+void AfficherOperationsEnCours(Pile *p) {    //showing what operations are going
+    if (p == NULL || p->sommet == NULL) {
+        printf("Aucune operation en cours.\n");
+        return;
+    }
+
+    operationnoeud *aux = p->sommet;
+    int compteur = 0;
+
+    while (aux != NULL) {
+        if (aux->data.fin.annee == 0) {
+            AfficherDetailOperation(&aux->data);
+            compteur++;
+        }
+        aux = aux->suivant;
+    }
+
+    if (compteur == 0) {
+        printf("Aucune operation en cours.\n");
+    }
+}
+
+
+
+void AfficherToutOperation(Pile* p){       //this just utilized for showing the technician what operations are there ended or going
     if (p==NULL || p->sommet == NULL){
-        printf("Acune Operation en cours.\n");
+        printf("Acune Operation existe.\n");
         return;
     }
     operationnoeud* aux = p->sommet;
