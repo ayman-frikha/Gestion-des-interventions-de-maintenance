@@ -13,7 +13,7 @@ void afficherHistoriqueOperation(Pile* p) {
         return;
     }
 
-    operationnoeud *aux = p->sommet;
+    operationnoeud* aux = p->sommet;
     int compteur = 0;
 
     while (aux != NULL) {
@@ -44,7 +44,7 @@ void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement) {
         return;
     }
 
-    operationnoeud *aux = pileOp->sommet;
+    operationnoeud* aux = pileOp->sommet;
     int nbCloturees = 0;
     int nbEnCours = 0;
     float coutEquip = 0.0;
@@ -69,5 +69,27 @@ void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement) {
     } else {
         printf("Bilan Equipement #%d : %d cloturee(s), %d en cours | Duree cumulee : %fh | Cout total : %f DT\n",
                idEquipement, nbCloturees, nbEnCours, dureeEquip, coutEquip);
+    }
+}
+
+void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes) {
+    int comptes[4] = {0, 0, 0, 0};
+    int total = 0;
+
+    if (pileOp != NULL) {
+        operationnoeud *aux = pileOp->sommet;
+        while (aux != NULL) {
+            noeuddemande *nd = rechercherDemande(listeDemandes, aux->data.idDemande);
+            if (nd != NULL) {
+                comptes[nd->demande->priorite]++;
+                total++;
+            }
+            aux = aux->suivant;
+        }
+    }
+
+    printf("\n=== INTERVENTIONS PAR PRIORITE (Total : %d) ===\n", total);
+    for (int i = 0; i < 4; i++) {
+        printf("  - %s : %d\n", prioritetotext((Priorite)i), comptes[i]);
     }
 }
