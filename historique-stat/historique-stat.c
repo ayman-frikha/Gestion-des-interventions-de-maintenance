@@ -6,6 +6,7 @@
 #include "../techniciens/techniciens.h"
 #include "../types.h"
 #include "../equipment/equipements.h"
+#include "../demande/demande.h"
 
 void afficherHistoriqueOperation(Pile* p) {
     if (p == NULL || p->sommet == NULL) {
