@@ -19,6 +19,7 @@ Pile* pileinit();
 bool pileestvide(Pile* p);
 Pile* empiler(Pile* p,Operation op);
 Operation* depiler(Pile* p);
+void libererpile(Pile* p);
 operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut);
 bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,int idOp,Date dateFin,float duree,float cout,const char *rapport);
 

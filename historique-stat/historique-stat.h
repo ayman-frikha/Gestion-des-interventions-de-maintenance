@@ -15,4 +15,5 @@ NoeudStatArbre* insererStatArbre(NoeudStatArbre *racine, Equipement *eq, float c
 void afficherClassementDecroissant(NoeudStatArbre *racine, int* rang);
 void libererStatArbre(NoeudStatArbre *racine);
 void classementEquipementsParCout(noeudeq *parc, Pile *pileOp);
+void afficherTableauDeBord(Pile *pileOp, noeudeq *parc, noeuddemande *listeDemandes);
 #endif
