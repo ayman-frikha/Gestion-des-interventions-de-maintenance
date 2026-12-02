@@ -4,4 +4,6 @@
 #include "../types.h"
 
 void afficherHistoriqueOperation(Pile *p);
+void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement);
+
 #endif

@@ -5,8 +5,9 @@
 #include"historique-stat.h"
 #include "../techniciens/techniciens.h"
 #include "../types.h"
+#include "../equipment/equipements.h"
 
-void afficherHistoriqueOperation(Pile *p) {
+void afficherHistoriqueOperation(Pile* p) {
     if (p == NULL || p->sommet == NULL) {
         printf("Aucune intervention dans l'historique.\n");
         return;
@@ -28,4 +29,45 @@ void afficherHistoriqueOperation(Pile *p) {
     }
 }
 
+void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement) {
+    Equipement* eq = rechercherEquipement(parc, idEquipement);
+    if (eq == NULL) {
+        printf("Erreur : equipement #%d introuvable.\n", idEquipement);
+        return;
+    }
 
+    printf("\n=== HISTORIQUE EQUIPEMENT #%d (%s) | Etat actuel : %s | Pannes cumulees : %d ===\n",
+           eq->id, eq->nom, etateq(eq->etat), eq->nbPannes);
+
+    if (pileOp == NULL || pileOp->sommet == NULL) {
+        printf("Aucune intervention enregistree sur cet equipement.\n");
+        return;
+    }
+
+    operationnoeud *aux = pileOp->sommet;
+    int nbCloturees = 0;
+    int nbEnCours = 0;
+    float coutEquip = 0.0;
+    float dureeEquip = 0.0;
+
+    while (aux != NULL) {
+        if (aux->data.idEquipement == idEquipement) {
+            AfficherDetailOperation(&aux->data);
+            if (aux->data.fin.annee != 0) {
+                nbCloturees++;
+                coutEquip += aux->data.cout;
+                dureeEquip += aux->data.duree;
+            } else {
+                nbEnCours++;
+            }
+        }
+        aux = aux->suivant;
+    }
+
+    if (nbCloturees == 0 && nbEnCours == 0) {
+        printf("Aucune intervention enregistree sur cet equipement.\n");
+    } else {
+        printf("Bilan Equipement #%d : %d cloturee(s), %d en cours | Duree cumulee : %fh | Cout total : %f DT\n",
+               idEquipement, nbCloturees, nbEnCours, dureeEquip, coutEquip);
+    }
+}
