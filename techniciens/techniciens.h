@@ -13,6 +13,7 @@ void incrementerCharge(noeudtech *noeud, int id);
 void decrementerCharge(noeudtech *noeud, int id);
 operationnoeud* ChercherOperation(Pile* p, int id);
 void AfficherDetailOperation(Operation *op);
+void AfficherOperationsEnCours(Pile *p);
 void AfficherToutOperation(Pile* p);
 Pile* pileinit();
 bool pileestvide(Pile* p);
@@ -20,4 +21,5 @@ Pile* empiler(Pile* p,Operation op);
 Operation* depiler(Pile* p);
 operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut);
 bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,int idOp,Date dateFin,float duree,float cout,const char *rapport);
+
 #endif
