@@ -111,7 +111,9 @@ float dureeMoyenneInterventions(Pile *pileOp) {
         aux = aux->suivant;
     }
 
-    if (nbTerminees == 0) return 0.0f;
+    if (nbTerminees == 0) {
+        return 0.0f;
+    }
     return sommeDuree / nbTerminees;
 }
 
@@ -146,4 +148,27 @@ Equipement* equipementPlusEnPanne(noeudeq* parc) {
         aux = aux->suivant;
     }
     return h;
+}
+
+float tauxDisponibiliteParc(noeudeq *parc) {
+    if (parc == NULL) {
+        return 0.0f;
+    }
+
+    noeudeq *aux = parc;
+    int total = 0;
+    int enService = 0;
+
+    while (aux != NULL) {
+        total++;
+        if (aux->data.etat == EN_SERVICE) {
+            enService++;
+        }
+        aux = aux->suivant;
+    }
+
+    if (total == 0) {
+        return 0.0f;
+    }
+    return ((float)enService / total) * 100.0f;
 }
