@@ -93,3 +93,24 @@ void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes) {
         printf("  - %s : %d\n", prioritetotext((Priorite)i), comptes[i]);
     }
 }
+
+float dureeMoyenneInterventions(Pile *pileOp) {
+    if (pileOp == NULL || pileOp->sommet == NULL) {
+        return 0.0;
+    }
+
+    operationnoeud *aux = pileOp->sommet;
+    float sommeDuree = 0.0;
+    int nbTerminees = 0;
+
+    while (aux != NULL) {
+        if (aux->data.fin.annee != 0) {
+            sommeDuree += aux->data.duree;
+            nbTerminees++;
+        }
+        aux = aux->suivant;
+    }
+
+    if (nbTerminees == 0) return 0.0f;
+    return sommeDuree / nbTerminees;
+}
