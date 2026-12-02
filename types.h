@@ -65,5 +65,12 @@ typedef struct PlanPreventif {
     Date derniere, prochaine;
     struct PlanPreventif *suivant;
 } PlanPreventif;
+typedef struct NoeudStatArbre {
+    Equipement *eq;
+    float coutTotal;
+    int nbInterventions;
+    struct NoeudStatArbre *gauche;
+    struct NoeudStatArbre *droite;
+} NoeudStatArbre;
 
 #endif
