@@ -114,3 +114,20 @@ float dureeMoyenneInterventions(Pile *pileOp) {
     if (nbTerminees == 0) return 0.0f;
     return sommeDuree / nbTerminees;
 }
+
+float coutTotalInterventions(Pile *pileOp) {
+    if (pileOp == NULL || pileOp->sommet == NULL) {
+        return 0.0f;
+    }
+
+    operationnoeud *aux = pileOp->sommet;
+    float total = 0.0f;
+
+    while (aux != NULL) {
+        if (aux->data.fin.annee != 0) {
+            total += aux->data.cout;
+        }
+        aux = aux->suivant;
+    }
+    return total;
+}
