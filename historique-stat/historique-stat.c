@@ -131,3 +131,19 @@ float coutTotalInterventions(Pile *pileOp) {
     }
     return total;
 }
+Equipement* equipementPlusEnPanne(noeudeq* parc) {
+    if (parc == NULL) {
+        return NULL;
+    }
+
+    noeudeq* aux = parc;
+    Equipement* h = &aux->data;
+
+    while (aux != NULL) {
+        if (aux->data.nbPannes > h->nbPannes) {
+            h = &aux->data;
+        }
+        aux = aux->suivant;
+    }
+    return h;
+}
