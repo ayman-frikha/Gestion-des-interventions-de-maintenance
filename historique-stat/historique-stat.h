@@ -9,4 +9,5 @@ void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes);
 float dureeMoyenneInterventions(Pile *pileOp);
 float coutTotalInterventions(Pile *pileOp);
 Equipement* equipementPlusEnPanne(noeudeq* parc);
+float tauxDisponibiliteParc(noeudeq *parc);
 #endif
