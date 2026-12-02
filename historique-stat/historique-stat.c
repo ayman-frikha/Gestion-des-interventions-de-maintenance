@@ -173,3 +173,77 @@ float tauxDisponibiliteParc(noeudeq *parc) {
     }
     return ((float)enService / total) * 100.0f;
 }
+//arbre
+void calculerBilanEquipement(Pile* pileOp, int idEq, float* coutOut, int* nbOut) {
+    *coutOut = 0.0f;
+    *nbOut = 0;
+    if (pileOp == NULL) return;
+
+    operationnoeud *aux = pileOp->sommet;
+    while (aux != NULL) {
+        if (aux->data.idEquipement == idEq && aux->data.fin.annee != 0) {
+            *coutOut += aux->data.cout;
+            (*nbOut)++;
+        }
+        aux = aux->suivant;
+    }
+}
+
+NoeudStatArbre* insererStatArbre(NoeudStatArbre *racine, Equipement *eq, float cout, int nbOp) {
+    if (racine == NULL) {
+        NoeudStatArbre *nouveau = (NoeudStatArbre*)malloc(sizeof(NoeudStatArbre));
+        if (nouveau == NULL){
+        return NULL;
+        }
+        nouveau->eq = eq;
+        nouveau->coutTotal = cout;
+        nouveau->nbInterventions = nbOp;
+        nouveau->gauche = NULL;
+        nouveau->droite = NULL;
+        return nouveau;
+    }
+    if (cout < racine->coutTotal) {
+        racine->gauche = insererStatArbre(racine->gauche, eq, cout, nbOp);
+    } else {
+        racine->droite = insererStatArbre(racine->droite, eq, cout, nbOp);
+    }
+    return racine;
+}
+void afficherClassementDecroissant(NoeudStatArbre *racine, int* rang) {
+    if (racine != NULL) {
+        afficherClassementDecroissant(racine->droite, rang);
+        printf("  #%d | ID %d | %s | Pannes : %d | Ops : %d | Cout : %.3f DT\n",
+               (*rang)++, racine->eq->id, racine->eq->nom,
+               racine->eq->nbPannes, racine->nbInterventions, racine->coutTotal);
+        afficherClassementDecroissant(racine->gauche, rang);
+    }
+}
+void libererStatArbre(NoeudStatArbre *racine) {
+    if (racine != NULL) {
+        libererStatArbre(racine->gauche);
+        libererStatArbre(racine->droite);
+        free(racine);
+    }
+}
+void classementEquipementsParCout(noeudeq *parc, Pile *pileOp) {
+    if (parc == NULL) {
+        printf("Aucun equipement dans le parc.\n");
+        return;
+    }
+
+    NoeudStatArbre *racine = NULL;
+    noeudeq *aux = parc;
+
+    while (aux != NULL) {
+        float cout = 0.0f;
+        int nbOp = 0;
+        calculerBilanEquipement(pileOp, aux->data.id, &cout, &nbOp);
+        racine = insererStatArbre(racine, &aux->data, cout, nbOp);
+        aux = aux->suivant;
+    }
+    printf("\n=== CLASSEMENT DES EQUIPEMENTS PAR COUT DE MAINTENANCE ===\n");
+    int rang = 1;
+    afficherClassementDecroissant(racine,&rang);
+
+    libererStatArbre(racine);
+}

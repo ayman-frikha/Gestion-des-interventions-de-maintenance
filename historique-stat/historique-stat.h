@@ -10,4 +10,9 @@ float dureeMoyenneInterventions(Pile *pileOp);
 float coutTotalInterventions(Pile *pileOp);
 Equipement* equipementPlusEnPanne(noeudeq* parc);
 float tauxDisponibiliteParc(noeudeq *parc);
+void calculerBilanEquipement(Pile* pileOp, int idEq, float* coutOut, int* nbOut);
+NoeudStatArbre* insererStatArbre(NoeudStatArbre *racine, Equipement *eq, float cout, int nbOp);
+void afficherClassementDecroissant(NoeudStatArbre *racine, int* rang);
+void libererStatArbre(NoeudStatArbre *racine);
+void classementEquipementsParCout(noeudeq *parc, Pile *pileOp);
 #endif
