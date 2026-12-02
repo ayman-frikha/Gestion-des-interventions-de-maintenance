@@ -7,5 +7,5 @@ void afficherHistoriqueOperation(Pile *p);
 void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement);
 void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes);
 float dureeMoyenneInterventions(Pile *pileOp);
-
+float coutTotalInterventions(Pile *pileOp);
 #endif
