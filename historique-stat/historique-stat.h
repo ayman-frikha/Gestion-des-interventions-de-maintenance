@@ -5,5 +5,6 @@
 
 void afficherHistoriqueOperation(Pile *p);
 void historiqueEquipement(Pile* pileOp, noeudeq* parc, int idEquipement);
+void interventionsParPriorite(Pile* pileOp, noeuddemande* listeDemandes);
 
 #endif
