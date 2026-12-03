@@ -1,7 +1,10 @@
 #include <stdio.h>
 #include "escalade.h"
+#include <stdlib.h>
 #include "../demande/demande.h"
 #include "../file des intervention/intervention.h"
+#include "../equipment/equipements.h"
+
 static const int jours[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
 static const int delais[4] = {1, 3, 7, 14};
 int estBissextile(int a){
