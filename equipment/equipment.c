@@ -144,18 +144,18 @@ bool changeretat(noeudeq* noeud, int id,EtatEquipement etat){
 }
 
 void sauvegarderEquipements(noeudeq *noeud) {
-    FILE* f = fopen(FICHIER_EQUIPEMENTS, "w");
+    FILE *f = fopen(FICHIER_EQUIPEMENTS, "w");
     if (f == NULL) {
         printf("Erreur d'ouverture du fichier.\n");
         return;
     }
 
-    noeudeq* aux = noeud;
+    noeudeq *aux = noeud;
     while (aux != NULL) {
         Equipement eq = aux->data;
-        fprintf(f, "%d %s %s %s %d %d %d %d %d %d %d %d %d\n",
+        fprintf(f, "%d|%s|%s|%s|%d|%d|%d %d %d|%d %d %d|%d\n",
                 eq.id, eq.nom, eq.type, eq.localisation,
-                eq.criticite, eq.etat,
+                eq.criticite,eq.etat,
                 eq.miseEnService.jour, eq.miseEnService.mois, eq.miseEnService.annee,
                 eq.derniereIntervention.jour, eq.derniereIntervention.mois, eq.derniereIntervention.annee,
                 eq.nbPannes);
@@ -163,30 +163,26 @@ void sauvegarderEquipements(noeudeq *noeud) {
     }
 
     fclose(f);
-
-
 }
-noeudeq *chargerEquipements() {
-    FILE* f=fopen(FICHIER_EQUIPEMENTS, "r");
-    
+noeudeq* chargerEquipements() {
+    FILE* f = fopen(FICHIER_EQUIPEMENTS, "r");
     if (f == NULL) {
-        return NULL; 
+        return NULL;
     }
-    
-    noeudeq* tete=NULL;
+    noeudeq* noeud = NULL;
     Equipement eq;
     int etat;
-    while (fscanf(f, "%d %s %s %s %d %d %d %d %d %d %d %d %d\n",
-        &eq.id , eq.nom, eq.type, eq.localisation,
-        &eq.criticite, &etat,
-        &eq.miseEnService.jour, &eq.miseEnService.mois, &eq.miseEnService.annee,
-        &eq.derniereIntervention.jour, &eq.derniereIntervention.mois, &eq.derniereIntervention.annee,
-        &eq.nbPannes) == 13) {
+
+    while (fscanf(f, "%d|%99[^|]|%99[^|]|%99[^|]|%d|%d|%d %d %d|%d %d %d|%d\n",
+                  &eq.id, eq.nom, eq.type, eq.localisation,
+                  &eq.criticite, &etat,
+                  &eq.miseEnService.jour, &eq.miseEnService.mois, &eq.miseEnService.annee,
+                  &eq.derniereIntervention.jour, &eq.derniereIntervention.mois, &eq.derniereIntervention.annee,
+                  &eq.nbPannes) == 13) {
         eq.etat = (EtatEquipement)etat;
-        tete = ajouterEquipement(tete, eq);
-        }
+        noeud = ajouterEquipement(noeud, eq);
+    }
 
     fclose(f);
-    return tete;
-
+    return noeud;
 }
