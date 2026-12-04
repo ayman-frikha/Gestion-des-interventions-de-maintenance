@@ -407,3 +407,50 @@ Pile *chargerOperations(void) {
 
     return p;
 }
+
+void sauvegarderTechniciens(noeudtech *listeTech) {
+    FILE *f = fopen(FICHIER_TECHNICIENS, "w");
+    if (f == NULL) {
+        printf("Erreur d'ouverture du fichier.\n");
+        return;
+    }
+
+    noeudtech *aux = listeTech;
+    while (aux != NULL) {
+        Technicien t = aux->info;
+        fprintf(f, "%d|%s|%d|%d|%d|%d\n",
+                t.id, t.nom, (int)t.specialite, t.charge, t.chargeMax, t.disponible);
+        aux = aux->suivant;
+    }
+
+    fclose(f);
+}
+
+noeudtech *chargerTechniciens(void) {
+    FILE *f = fopen(FICHIER_TECHNICIENS, "r");
+    if (f == NULL) {
+        return NULL;
+    }
+
+    noeudtech *tete = NULL;
+    noeudtech *queue = NULL;
+    Technicien t;
+    int specialite;
+
+    while (fscanf(f, "%d|%49[^|]|%d|%d|%d|%d\n",
+                  &t.id, t.nom, &specialite, &t.charge, &t.chargeMax, &t.disponible) == 6) {
+        t.specialite = (CodePanne)specialite;
+        noeudtech *nouveau = (noeudtech *)malloc(sizeof(noeudtech));
+        nouveau->info = t;
+        nouveau->suivant = NULL;
+        if (tete == NULL) {
+            tete = nouveau;
+        } else {
+            queue->suivant = nouveau;
+        }
+        queue = nouveau;
+    }
+
+    fclose(f);
+    return tete;
+}

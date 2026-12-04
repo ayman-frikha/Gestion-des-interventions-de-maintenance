@@ -22,6 +22,9 @@ Operation* depiler(Pile* p);
 void libererpile(Pile* p);
 operationnoeud *demarrerIntervention(FilePriorite *fp,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut);
 bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,int idOp,Date dateFin,float duree,float cout,const char *rapport);
+#define FICHIER_TECHNICIENS "techniciens.txt"
+void sauvegarderTechniciens(noeudtech *listeTech);
+noeudtech *chargerTechniciens(void);
 #define FICHIER_OPERATIONS "operations.txt"
 void sauvegarderOperations(Pile *p);
 Pile *chargerOperations(void);

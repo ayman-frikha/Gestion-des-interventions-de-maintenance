@@ -169,3 +169,51 @@ void libererPlans(PlanPreventif *plans){
         plans = suivant;
     }
 }
+
+void sauvegarderPlans(PlanPreventif *plans) {
+    FILE *f = fopen(FICHIER_PLANS, "w");
+    if (f == NULL) {
+        printf("Erreur d'ouverture du fichier.\n");
+        return;
+    }
+
+    PlanPreventif *aux = plans;
+    while (aux != NULL) {
+        fprintf(f, "%d|%d|%d %d %d|%d %d %d\n",
+                aux->idEquipement, aux->frequenceJours,
+                aux->derniere.jour, aux->derniere.mois, aux->derniere.annee,
+                aux->prochaine.jour, aux->prochaine.mois, aux->prochaine.annee);
+        aux = aux->suivant;
+    }
+
+    fclose(f);
+}
+
+PlanPreventif *chargerPlans(void) {
+    FILE *f = fopen(FICHIER_PLANS, "r");
+    if (f == NULL) {
+        return NULL;
+    }
+
+    PlanPreventif *tete = NULL;
+    PlanPreventif *queue = NULL;
+    PlanPreventif p;
+
+    while (fscanf(f, "%d|%d|%d %d %d|%d %d %d\n",
+                  &p.idEquipement, &p.frequenceJours,
+                  &p.derniere.jour, &p.derniere.mois, &p.derniere.annee,
+                  &p.prochaine.jour, &p.prochaine.mois, &p.prochaine.annee) == 8) {
+        PlanPreventif *nouveau = malloc(sizeof(PlanPreventif));
+        *nouveau = p;
+        nouveau->suivant = NULL;
+        if (tete == NULL) {
+            tete = nouveau;
+        } else {
+            queue->suivant = nouveau;
+        }
+        queue = nouveau;
+    }
+
+    fclose(f);
+    return tete;
+}
