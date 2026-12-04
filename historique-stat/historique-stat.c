@@ -193,9 +193,6 @@ void calculerBilanEquipement(Pile* pileOp, int idEq, float* coutOut, int* nbOut)
 NoeudStatArbre* insererStatArbre(NoeudStatArbre *racine, Equipement *eq, float cout, int nbOp) {
     if (racine == NULL) {
         NoeudStatArbre *nouveau = (NoeudStatArbre*)malloc(sizeof(NoeudStatArbre));
-        if (nouveau == NULL){
-        return NULL;
-        }
         nouveau->eq = eq;
         nouveau->coutTotal = cout;
         nouveau->nbInterventions = nbOp;

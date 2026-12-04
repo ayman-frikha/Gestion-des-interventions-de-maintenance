@@ -1,5 +1,6 @@
 #ifndef DEMANDE_H
 #define DEMANDE_H
+#include <stdbool.h>
 #include "../types.h"
 
 Priorite calculerPriorite(int criticite, int gravite);
@@ -15,6 +16,7 @@ int genererId(noeuddemande *listeDemandes);
 Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite *fp,
                       int idEquipement, CodePanne code, int gravite,
                       const char *description, Date dateDemande);
+bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue);
 bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande);
 #define FICHIER_DEMANDES "demandes.txt"
 void sauvegarderDemandes(noeuddemande *listeDemandes);

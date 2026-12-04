@@ -229,38 +229,56 @@ void libererpile(Pile* p){
 }
 //.
 
-operationnoeud *demarrerIntervention(FilePriorite *fp,noeuddemande *listeDemandes,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut) {
+operationnoeud *demarrerIntervention(FilePriorite *fp,noeudtech *listeTech,noeudeq *listeEquip,Pile *pileOp,int nouvelIdOp,Date dateDebut) {
     if (pileOp == NULL) {
         printf("Erreur : pile des operations non initialisee.\n");
         return NULL;
     }
-
-    Demande *prochaine = consulterProchaine(fp);
-    if (prochaine == NULL) {
+    if (fp == NULL || consulterProchaine(fp) == NULL) {
         printf("Aucune demande en attente dans la file prioritaire.\n");
         return NULL;
     }
-
-    noeudtech *tech = recommanderTechnicien(listeTech, prochaine->code);
-    if (tech == NULL) {
-        printf("Aucun technicien disponible pour la specialite %s. Demande #%d maintenue en file.\n",
-               CodePannetotext(prochaine->code), prochaine->id);
+    if (listeTech == NULL) {
+        printf("Aucun technicien enregistre.\n");
         return NULL;
     }
 
-    if (comparerDates(dateDebut, prochaine->dateDemande) < 0) {
-        printf("Erreur : la date de debut (%d/%d/%d) est anterieure a la date de la demande (%d/%d/%d).\n",
-               dateDebut.jour, dateDebut.mois, dateDebut.annee,
-               prochaine->dateDemande.jour, prochaine->dateDemande.mois, prochaine->dateDemande.annee);
+    /* Parcours des 4 niveaux (CRITIQUE -> BASSE), puis de chaque niveau dans l'ordre :
+       on prend la premiere demande pour laquelle un technicien est disponible. */
+    Demande *d = NULL;
+    noeudtech *tech = NULL;
+    int i = 0;
+    while (i < 4 && d == NULL) {
+        noeuddemande *aux = fp->niveaux[i].tete;
+        while (aux != NULL && d == NULL) {
+            Demande *candidate = aux->demande;
+            noeudtech *t = recommanderTechnicien(listeTech, candidate->code);
+            if (t == NULL) {
+                printf("[ATTENTE] Demande #%d (%s) : aucun technicien %s disponible.\n",
+                       candidate->id, prioritetotext(candidate->priorite), CodePannetotext(candidate->code));
+            } else if (comparerDates(dateDebut, candidate->dateDemande) < 0) {
+                printf("[ATTENTE] Demande #%d : la date de debut est anterieure a la date de la demande.\n",
+                       candidate->id);
+            } else {
+                d = candidate;
+                tech = t;
+            }
+            aux = aux->suivant;
+        }
+        i++;
+    }
+
+    if (d == NULL) {
+        printf("Aucune demande ne peut demarrer pour le moment.\n");
         return NULL;
     }
 
-    if (comparerDates(dateDebut, prochaine->echeance) > 0) {
+    if (comparerDates(dateDebut, d->echeance) > 0) {
         printf("[ALERTE RETARD] La demande #%d a deja depasse son echeance (%d/%d/%d) !\n",
-               prochaine->id, prochaine->echeance.jour, prochaine->echeance.mois, prochaine->echeance.annee);
+               d->id, d->echeance.jour, d->echeance.mois, d->echeance.annee);
     }
 
-    Demande *d = defilerProchaine(fp);
+    retirerDemandeDeLaFile(fp, d->id);
 
     d->statut = EN_COURS;
     changeretat(listeEquip, d->idEquipement, EN_MAINTENANCE);
@@ -316,7 +334,14 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
     if (nd != NULL && nd->demande != NULL) {
         nd->demande->statut = TERMINEE;
     }
-    changeretat(listeEquip, op->idEquipement, EN_SERVICE);
+    Equipement *eq = rechercherEquipement(listeEquip, op->idEquipement);
+    if (eq != NULL) {
+        eq->derniereIntervention = dateFin;
+        if (autreDemandeOuverte(listeDemandes, op->idEquipement, op->idDemande))
+            eq->etat = EN_PANNE;
+        else
+            eq->etat = EN_SERVICE;
+    }
     decrementerCharge(listeTech, op->idTechnicien);
 
     printf("Intervention #%d cloturee avec succes (Duree: %f, Cout: %f DT).\n",

@@ -173,7 +173,7 @@ noeudeq* chargerEquipements() {
     Equipement eq;
     int etat;
 
-    while (fscanf(f, "%d|%99[^|]|%99[^|]|%99[^|]|%d|%d|%d %d %d|%d %d %d|%d\n",
+    while (fscanf(f, "%d|%49[^|]|%29[^|]|%49[^|]|%d|%d|%d %d %d|%d %d %d|%d\n",
                   &eq.id, eq.nom, eq.type, eq.localisation,
                   &eq.criticite, &etat,
                   &eq.miseEnService.jour, &eq.miseEnService.mois, &eq.miseEnService.annee,

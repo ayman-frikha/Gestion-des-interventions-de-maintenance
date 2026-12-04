@@ -41,7 +41,7 @@ const char* statustotext(StatutDemande sd){
     case 0: return "En_Attente";
     case 1: return "En_Cours";
     case 2: return "Terminee";
-    case 3: return "Anullee";
+    case 3: return "Annulee";
     default: return "Inconnu";
     }
 }
@@ -160,8 +160,21 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     *listeDemandes = nd;
 
     enfilerDemande(fp, D);
-    E->etat = EN_PANNE;
+    changeretat(parc, idEquipement, EN_PANNE);
     return D;
+}
+
+bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue)
+{
+    noeuddemande *aux = liste;
+    while (aux != NULL) {
+        Demande *x = aux->demande;
+        if (x != NULL && x->id != idExclue && x->idEquipement == idEquipement
+            && (x->statut == EN_ATTENTE || x->statut == EN_COURS))
+            return true;
+        aux = aux->suivant;
+    }
+    return false;
 }
 
 bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande)
@@ -176,14 +189,8 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
     retirerDemandeDeLaFile(fp, d->id);
     d->statut = ANNULEE;
 
-    noeuddemande *aux = listeDemandes;
-    while (aux != NULL) {
-        Demande *x = aux->demande;
-        if (x->idEquipement == d->idEquipement &&
-            (x->statut == EN_ATTENTE || x->statut == EN_COURS))
-            return true;
-        aux = aux->suivant;
-    }
+    if (autreDemandeOuverte(listeDemandes, d->idEquipement, d->id))
+        return true;
 
     Equipement *E = rechercherEquipement(parc, d->idEquipement);
     if (E != NULL && E->etat == EN_PANNE)

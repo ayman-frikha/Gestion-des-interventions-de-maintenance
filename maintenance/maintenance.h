@@ -10,8 +10,9 @@ float calculerMTBF(Pile *operations, int idEquipement);
 noeudeq *trierParMTBF(noeudeq *equipements, Pile *operations);
 int verifierPlans(PlanPreventif *plans, Date dateActuelle);
 Demande *chercherDemandePreventive(noeuddemande *demandes, int idEquipement);
-int nouvelIdDemande(noeuddemande *listeDemandes);
 void avancerPlan(PlanPreventif *plan, Date dateActuelle);
+PlanPreventif *ajouterPlan(PlanPreventif *plans, int idEquipement, int frequenceJours, Date debut);
+void libererPlans(PlanPreventif *plans);
 int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **demandes, FilePriorite *fp, Date dateActuelle);
 
 #endif 

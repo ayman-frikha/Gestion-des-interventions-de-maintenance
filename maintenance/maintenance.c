@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "maintenance.h"
 #include "../demande/demande.h"
 #include "../escalade/escalade.h"
@@ -112,17 +113,6 @@ Demande *chercherDemandePreventive(noeuddemande *demandes, int idEquipement){
     return NULL;
 }
 
-int nouvelIdDemande(noeuddemande *listeDemandes){
-    int maximum = 0;
-    while (listeDemandes != NULL) {
-        if (listeDemandes->demande != NULL && listeDemandes->demande->id > maximum) {
-            maximum = listeDemandes->demande->id;
-        }
-        listeDemandes = listeDemandes->suivant;
-    }
-    return maximum + 1;
-}
-
 void avancerPlan(PlanPreventif *plan, Date dateActuelle){
     plan->derniere = dateActuelle;
     plan->prochaine = dateActuelle;
@@ -138,15 +128,44 @@ int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **deman
 
     while (courant != NULL) {
         if (totaljourdate(courant->prochaine) <= totaljourdate(dateActuelle)) {
-            if (chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
-                Demande *nouvelle = creerDemande(parc,demandes,fp,courant->idEquipement,AUTRE,1,"Maintenance preventive",dateActuelle );
-                if (nouvelle != NULL) {
-                    nombreGenere++;
-                }
+            Equipement *eq = rechercherEquipement(parc, courant->idEquipement);
+            if (eq != NULL && chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
+                /* construite sans creerDemande : la machine reste EN_SERVICE et nbPannes ne bouge pas */
+                Demande *d = malloc(sizeof(Demande));
+                d->id = genererId(*demandes);
+                d->idEquipement = courant->idEquipement;
+                strcpy(d->description, "Maintenance preventive");
+                d->gravite = 1;
+                d->code = AUTRE;
+                d->priorite = calculerPriorite(eq->criticite, 1);
+                d->dateDemande = dateActuelle;
+                d->echeance = calculerEcheance(dateActuelle, d->priorite);
+                d->nbSignalements = 1;
+                d->statut = EN_ATTENTE;
+                ajouterDemande(demandes, d);
+                enfilerDemande(fp, d);
+                nombreGenere++;
             }
             avancerPlan(courant, dateActuelle);
         }
         courant = courant->suivant;
     }
     return nombreGenere;
+}
+
+PlanPreventif *ajouterPlan(PlanPreventif *plans, int idEquipement, int frequenceJours, Date debut){
+    PlanPreventif *p = malloc(sizeof(PlanPreventif));
+    p->idEquipement = idEquipement;
+    p->frequenceJours = frequenceJours;
+    avancerPlan(p, debut);
+    p->suivant = plans;
+    return p;
+}
+
+void libererPlans(PlanPreventif *plans){
+    while (plans != NULL) {
+        PlanPreventif *suivant = plans->suivant;
+        free(plans);
+        plans = suivant;
+    }
 }
