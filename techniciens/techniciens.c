@@ -68,6 +68,18 @@ noeudtech *supprimerTechnicien(noeudtech *noeud, int id) {
     free(aux);
     return noeud;
 }
+int genererIdTechnicien(noeudtech *listeTech) {
+    int max = 0;
+    noeudtech *aux = listeTech;
+    while (aux != NULL) {
+        if (aux->info.id > max) {
+            max = aux->info.id;
+        }
+        aux = aux->suivant;
+    }
+    return max + 1;
+}
+
 noeudtech *rechercherTechnicien(noeudtech *noeud, int id) {
     noeudtech *aux = noeud;
     while (aux != NULL && aux->info.id != id) {

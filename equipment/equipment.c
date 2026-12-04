@@ -77,6 +77,18 @@ noeudeq* ajouterEquipement(noeudeq *noeud, Equipement eq) {
     return noeud;
 }
 
+int genererIdEquipement(noeudeq *parc) {
+    int max = 0;
+    noeudeq *aux = parc;
+    while (aux != NULL) {
+        if (aux->data.id > max) {
+            max = aux->data.id;
+        }
+        aux = aux->suivant;
+    }
+    return max + 1;
+}
+
 Equipement *rechercherEquipement(noeudeq *noeud, int id) {
     noeudeq *aux = noeud;
     while (aux != NULL && aux->data.id != id) {

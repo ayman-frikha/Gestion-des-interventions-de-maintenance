@@ -166,24 +166,20 @@ static void menuEquipements(void) {
         printf("1. Ajouter\n2. Supprimer\n3. Afficher le parc\n4. Fiche d'un equipement\n5. Changer l'etat\n0. Retour\n");
         choix = lireEntierEntre("Choix : ", 0, 5);
         if (choix == 1) {
-            int id = lireEntier("ID : ");
-            if (rechercherEquipement(parc, id) != NULL) {
-                printf("Un equipement #%d existe deja.\n", id);
-            } else {
-                char nom[50], type[30], loc[50];
-                lireTexte("Nom : ", nom, 50);
-                lireTexte("Type : ", type, 30);
-                lireTexte("Localisation : ", loc, 50);
-                int crit = lireEntierEntre("Criticite (1-5) : ", 1, 5);
-                Date mes = lireDate("Date de mise en service (jj mm aaaa) : ");
-                Date aucune = {0, 0, 0};
-                if (finEntree) {
-                    return;
-                }
-                parc = ajouterEquipement(parc, creerEquipement(id, nom, type, loc, crit, EN_SERVICE, mes, aucune, 0));
-                printf("Equipement #%d ajoute.\n", id);
-                sauvegarderTout();
+            char nom[50], type[30], loc[50];
+            lireTexte("Nom : ", nom, 50);
+            lireTexte("Type : ", type, 30);
+            lireTexte("Localisation : ", loc, 50);
+            int crit = lireEntierEntre("Criticite (1-5) : ", 1, 5);
+            Date mes = lireDate("Date de mise en service (jj mm aaaa) : ");
+            Date aucune = {0, 0, 0};
+            if (finEntree) {
+                return;
             }
+            int id = genererIdEquipement(parc);
+            parc = ajouterEquipement(parc, creerEquipement(id, nom, type, loc, crit, EN_SERVICE, mes, aucune, 0));
+            printf("Equipement ajoute avec l'ID #%d.\n", id);
+            sauvegarderTout();
         } else if (choix == 2) {
             int id = lireEntier("ID a supprimer : ");
             if (rechercherEquipement(parc, id) == NULL) {
@@ -220,24 +216,19 @@ static void menuTechniciens(void) {
         printf("1. Ajouter\n2. Supprimer\n3. Afficher tous\n4. Changer la disponibilite\n0. Retour\n");
         choix = lireEntierEntre("Choix : ", 0, 4);
         if (choix == 1) {
-            int id = lireEntier("ID : ");
-            if (rechercherTechnicien(techs, id) != NULL) {
-                printf("Un technicien #%d existe deja.\n", id);
-            } else {
-                Technicien t;
-                t.id = id;
-                lireTexte("Nom : ", t.nom, 50);
-                t.specialite = lireCodePanne();
-                t.chargeMax = lireEntierEntre("Charge maximale (1-10) : ", 1, 10);
-                t.charge = 0;
-                t.disponible = 1;
-                if (finEntree) {
-                    return;
-                }
-                techs = ajouterTechnicien(techs, t);
-                printf("Technicien #%d ajoute.\n", id);
-                sauvegarderTout();
+            Technicien t;
+            lireTexte("Nom : ", t.nom, 50);
+            t.specialite = lireCodePanne();
+            t.chargeMax = lireEntierEntre("Charge maximale (1-10) : ", 1, 10);
+            t.charge = 0;
+            t.disponible = 1;
+            if (finEntree) {
+                return;
             }
+            t.id = genererIdTechnicien(techs);
+            techs = ajouterTechnicien(techs, t);
+            printf("Technicien ajoute avec l'ID #%d.\n", t.id);
+            sauvegarderTout();
         } else if (choix == 2) {
             int id = lireEntier("ID a supprimer : ");
             noeudtech *t = rechercherTechnicien(techs, id);

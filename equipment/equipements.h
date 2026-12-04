@@ -9,6 +9,7 @@ Equipement creerEquipement(int id, const char *nom, const char *type,
                            Date derniereIntervention, int nbPannes);
 noeudeq *ajouterEquipement(noeudeq *noeud, Equipement eq);
 noeudeq *supprimerEquipement(noeudeq *noeud, int id);
+int genererIdEquipement(noeudeq *parc);
 Equipement *rechercherEquipement(noeudeq *noeud, int id);
 void afficherParc(noeudeq *noeud);
 void afficherDetailEquipement(Equipement *eq);

@@ -7,6 +7,7 @@ noeudtech *ajouterTechnicien(noeudtech *noeud, Technicien tech);
 void afficherTechnicien(Technicien *tech);
 void affichertoutTechnicien(noeudtech* tech);
 noeudtech *supprimerTechnicien(noeudtech *noeud, int id);
+int genererIdTechnicien(noeudtech *listeTech);
 noeudtech *rechercherTechnicien(noeudtech *noeud, int id);
 noeudtech *recommanderTechnicien(noeudtech *noeud, CodePanne specialite);
 bool changerDisponibilite(noeudtech *listeTech, int id, int disponible);
