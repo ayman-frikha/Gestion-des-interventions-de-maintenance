@@ -19,4 +19,6 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
 #define FICHIER_DEMANDES "demandes.txt"
 void sauvegarderDemandes(noeuddemande *listeDemandes);
 noeuddemande *chargerDemandes(void);
+void ajouterDemande(noeuddemande **liste, Demande *d);
+void reconstruireFile(FilePriorite *fp, noeuddemande *listeDemandes);
 #endif

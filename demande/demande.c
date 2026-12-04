@@ -141,7 +141,6 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     }
 
     Demande *D = malloc(sizeof(Demande));
-    if (D == NULL) return NULL;
 
     D->id = genererId(*listeDemandes);
     D->idEquipement = idEquipement;
@@ -156,7 +155,6 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
     D->description[sizeof(D->description) - 1] = '\0';
 
     noeuddemande *nd = malloc(sizeof(noeuddemande));
-    if (nd == NULL) { free(D); return NULL; }
     nd->demande = D;
     nd->suivant = *listeDemandes;
     *listeDemandes = nd;
@@ -210,13 +208,38 @@ void sauvegarderDemandes(noeuddemande *listeDemandes) {
                     d->nbSignalements, (int)d->statut,
                     d->dateDemande.jour, d->dateDemande.mois, d->dateDemande.annee,
                     d->echeance.jour, d->echeance.mois, d->echeance.annee,
-                    d->description);
+                    d->description[0] != '\0' ? d->description : "-");
         }
         aux = aux->suivant;
     }
 
     fclose(f);
 }
+void ajouterDemande(noeuddemande **liste, Demande *d)
+{
+    noeuddemande *nd = malloc(sizeof(noeuddemande));
+    nd->demande = d;
+    nd->suivant = NULL;
+    if (*liste == NULL) {
+        *liste = nd;
+    } else {
+        noeuddemande *aux = *liste;
+        while (aux->suivant != NULL)
+            aux = aux->suivant;
+        aux->suivant = nd;
+    }
+}
+
+void reconstruireFile(FilePriorite *fp, noeuddemande *listeDemandes)
+{
+    noeuddemande *aux = listeDemandes;
+    while (aux != NULL) {
+        if (aux->demande != NULL && aux->demande->statut == EN_ATTENTE)
+            enfilerDemande(fp, aux->demande);
+        aux = aux->suivant;
+    }
+}
+
 noeuddemande *chargerDemandes(void) {
     FILE *f = fopen(FICHIER_DEMANDES, "r");
     if (f == NULL) {
@@ -232,7 +255,6 @@ noeuddemande *chargerDemandes(void) {
                   &id, &idEq, &grav, &prio, &code, &nbSig, &statut,
                   &dj, &dm, &da, &ej, &em, &ea, desc) == 14) {
         Demande *d = malloc(sizeof(Demande));
-        if (d == NULL) break;
 
         d->id = id;
         d->idEquipement = idEq;
