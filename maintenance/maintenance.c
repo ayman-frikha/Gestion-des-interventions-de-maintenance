@@ -26,7 +26,7 @@ bool detecterRecurrences(Pile *operations, int idEquipement, CodePanne code){
 }
 
 float calculerMTBF(Pile *operations, int idEquipement){
-    if (operations == NULL) return 0.0f;
+    if (operations == NULL) return -1.0f;
 
     long dates[1000];
     int nombre = 0;
@@ -41,7 +41,7 @@ float calculerMTBF(Pile *operations, int idEquipement){
     }
 
     if (nombre < 2)
-        return 0.0f;
+        return -1.0f;                       /* pas assez d'interventions */
 
     for (int i = 0; i < nombre - 1; i++) {
         for (int j = i + 1; j < nombre; j++) {
@@ -74,7 +74,9 @@ noeudeq *trierParMTBF(noeudeq *equipements, Pile *operations){
             float mtbfCourant = calculerMTBF(operations, courant->data.id);
             float mtbfSuivant = calculerMTBF(operations, courant->suivant->data.id);
 
-            if (mtbfCourant > mtbfSuivant) {
+            /* les equipements sans donnees (-1) sont places a la fin */
+            if ((mtbfCourant < 0 && mtbfSuivant >= 0)
+                || (mtbfCourant >= 0 && mtbfSuivant >= 0 && mtbfCourant > mtbfSuivant)) {
                 Equipement temporaire = courant->data;
                 courant->data = courant->suivant->data;
                 courant->suivant->data = temporaire;
@@ -129,7 +131,7 @@ int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **deman
     while (courant != NULL) {
         if (totaljourdate(courant->prochaine) <= totaljourdate(dateActuelle)) {
             Equipement *eq = rechercherEquipement(parc, courant->idEquipement);
-            if (eq != NULL && chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
+            if (eq != NULL && eq->etat != HORS_SERVICE && chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
                 /* construite sans creerDemande : la machine reste EN_SERVICE et nbPannes ne bouge pas */
                 Demande *d = malloc(sizeof(Demande));
                 d->id = genererId(*demandes);
@@ -216,4 +218,23 @@ PlanPreventif *chargerPlans(void) {
 
     fclose(f);
     return tete;
+}
+
+void afficherPlans(PlanPreventif *plans, Date aujourdhui) {
+    if (plans == NULL) {
+        printf("Aucun plan preventif.\n");
+        return;
+    }
+    PlanPreventif *aux = plans;
+    while (aux != NULL) {
+        printf("Equipement #%d | tous les %d j | derniere %02d/%02d/%04d | prochaine %02d/%02d/%04d",
+               aux->idEquipement, aux->frequenceJours,
+               aux->derniere.jour, aux->derniere.mois, aux->derniere.annee,
+               aux->prochaine.jour, aux->prochaine.mois, aux->prochaine.annee);
+        if (totaljourdate(aux->prochaine) <= totaljourdate(aujourdhui)) {
+            printf("  [ECHU]");
+        }
+        printf("\n");
+        aux = aux->suivant;
+    }
 }

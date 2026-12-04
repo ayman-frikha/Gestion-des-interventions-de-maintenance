@@ -337,8 +337,10 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
     Equipement *eq = rechercherEquipement(listeEquip, op->idEquipement);
     if (eq != NULL) {
         eq->derniereIntervention = dateFin;
-        if (autreDemandeOuverte(listeDemandes, op->idEquipement, op->idDemande))
-            eq->etat = EN_PANNE;
+        if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_COURS))
+            eq->etat = EN_MAINTENANCE;      /* un autre technicien travaille encore dessus */
+        else if (autreDemandeAvecStatut(listeDemandes, op->idEquipement, op->idDemande, EN_ATTENTE))
+            eq->etat = EN_PANNE;            /* une autre panne attend encore */
         else
             eq->etat = EN_SERVICE;
     }
@@ -453,4 +455,33 @@ noeudtech *chargerTechniciens(void) {
 
     fclose(f);
     return tete;
+}
+
+int genererIdOperation(Pile *p) {
+    int max = 0;
+    if (p == NULL) {
+        return 1;
+    }
+    operationnoeud *aux = p->sommet;
+    while (aux != NULL) {
+        if (aux->data.id > max) {
+            max = aux->data.id;
+        }
+        aux = aux->suivant;
+    }
+    return max + 1;
+}
+
+bool changerDisponibilite(noeudtech *listeTech, int id, int disponible) {
+    noeudtech *t = rechercherTechnicien(listeTech, id);
+    if (t == NULL) {
+        printf("Technicien #%d introuvable.\n", id);
+        return false;
+    }
+    if (disponible != 0 && disponible != 1) {
+        printf("Valeur invalide (0 = absent, 1 = present).\n");
+        return false;
+    }
+    t->info.disponible = disponible;
+    return true;
 }

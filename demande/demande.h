@@ -17,7 +17,9 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
                       int idEquipement, CodePanne code, int gravite,
                       const char *description, Date dateDemande);
 bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue);
+bool autreDemandeAvecStatut(noeuddemande *liste, int idEquipement, int idExclue, StatutDemande statut);
 bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande);
+void afficherToutesDemandes(noeuddemande *listeDemandes);
 #define FICHIER_DEMANDES "demandes.txt"
 void sauvegarderDemandes(noeuddemande *listeDemandes);
 noeuddemande *chargerDemandes(void);

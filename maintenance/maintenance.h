@@ -13,6 +13,7 @@ Demande *chercherDemandePreventive(noeuddemande *demandes, int idEquipement);
 void avancerPlan(PlanPreventif *plan, Date dateActuelle);
 PlanPreventif *ajouterPlan(PlanPreventif *plans, int idEquipement, int frequenceJours, Date debut);
 void libererPlans(PlanPreventif *plans);
+void afficherPlans(PlanPreventif *plans, Date aujourdhui);
 #define FICHIER_PLANS "plans.txt"
 void sauvegarderPlans(PlanPreventif *plans);
 PlanPreventif *chargerPlans(void);

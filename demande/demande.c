@@ -131,6 +131,10 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
         printf("Equipement %d introuvable\n", idEquipement);
         return NULL;
     }
+    if (E->etat == HORS_SERVICE) {
+        printf("Equipement %d hors service : demande refusee\n", idEquipement);
+        return NULL;
+    }
 
     Demande *doublon = chercherDoublon(*listeDemandes, idEquipement, code);
     if (doublon != NULL) {
@@ -171,6 +175,18 @@ bool autreDemandeOuverte(noeuddemande *liste, int idEquipement, int idExclue)
         Demande *x = aux->demande;
         if (x != NULL && x->id != idExclue && x->idEquipement == idEquipement
             && (x->statut == EN_ATTENTE || x->statut == EN_COURS))
+            return true;
+        aux = aux->suivant;
+    }
+    return false;
+}
+
+bool autreDemandeAvecStatut(noeuddemande *liste, int idEquipement, int idExclue, StatutDemande statut)
+{
+    noeuddemande *aux = liste;
+    while (aux != NULL) {
+        Demande *x = aux->demande;
+        if (x != NULL && x->id != idExclue && x->idEquipement == idEquipement && x->statut == statut)
             return true;
         aux = aux->suivant;
     }
@@ -279,4 +295,26 @@ noeuddemande *chargerDemandes(void) {
 
     fclose(f);
     return tete;
+}
+
+void afficherToutesDemandes(noeuddemande *listeDemandes) {
+    if (listeDemandes == NULL) {
+        printf("Aucune demande enregistree.\n");
+        return;
+    }
+    printf("  ID | Equip | Code        | Priorite | Statut     | Date       | Echeance   | Sign.\n");
+    printf("-----+-------+-------------+----------+------------+------------+------------+------\n");
+    noeuddemande *aux = listeDemandes;
+    while (aux != NULL) {
+        Demande *d = aux->demande;
+        if (d != NULL) {
+            printf("%4d | %5d | %-11s | %-8s | %-10s | %02d/%02d/%04d | %02d/%02d/%04d | %d\n",
+                   d->id, d->idEquipement, CodePannetotext(d->code),
+                   prioritetotext(d->priorite), statustotext(d->statut),
+                   d->dateDemande.jour, d->dateDemande.mois, d->dateDemande.annee,
+                   d->echeance.jour, d->echeance.mois, d->echeance.annee,
+                   d->nbSignalements);
+        }
+        aux = aux->suivant;
+    }
 }
