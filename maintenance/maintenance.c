@@ -33,7 +33,7 @@ float calculerMTBF(Pile *operations, int idEquipement){
 
     while (courant != NULL && nombre < 1000) {
         if (courant->data.idEquipement == idEquipement) {
-            dates[nombre] = dateEnJours(courant->data.debut);
+            dates[nombre] = totaljourdate(courant->data.debut);
             nombre++;
         }
         courant = courant->suivant;
@@ -91,7 +91,7 @@ int verifierPlans(PlanPreventif *plans, Date dateActuelle){
     PlanPreventif *courant = plans;
 
     while (courant != NULL) {
-        if (dateEnJours(courant->prochaine) <= dateEnJours(dateActuelle))
+        if (totaljourdate(courant->prochaine) <= totaljourdate(dateActuelle))
             nombreEchus++;
         courant = courant->suivant;
     }
@@ -137,7 +137,7 @@ int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **deman
     PlanPreventif *courant = plans;
 
     while (courant != NULL) {
-        if (dateEnJours(courant->prochaine) <= dateEnJours(dateActuelle)) {
+        if (totaljourdate(courant->prochaine) <= totaljourdate(dateActuelle)) {
             if (chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
                 Demande *nouvelle = creerDemande(parc,demandes,fp,courant->idEquipement,AUTRE,1,"Maintenance preventive",dateActuelle );
                 if (nouvelle != NULL) {
