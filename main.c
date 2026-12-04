@@ -12,17 +12,17 @@
 #include "historique-stat/historique-stat.h"
 
 /* ================== Donnees du programme ================== */
-static noeudeq       *parc     = NULL;
-static noeudtech     *techs    = NULL;
-static noeuddemande  *demandes = NULL;
-static FilePriorite   fp;
-static Pile          *pileOp   = NULL;
-static PlanPreventif *plans    = NULL;
-static Date           aujourdhui;
-static int            finEntree = 0;   /* 1 si l'entree standard est fermee */
+noeudeq       *parc     = NULL;
+noeudtech     *techs    = NULL;
+noeuddemande  *demandes = NULL;
+FilePriorite   fp;
+Pile          *pileOp   = NULL;
+PlanPreventif *plans    = NULL;
+Date           aujourdhui;
+int            finEntree = 0;   /* 1 si l'entree standard est fermee */
 
 /* ================== Saisies ================== */
-static void viderLigne(void) {
+void viderLigne(void) {
     int c = getchar();
     while (c != '\n' && c != EOF) {
         c = getchar();
@@ -32,7 +32,7 @@ static void viderLigne(void) {
     }
 }
 
-static int lireEntier(const char *message) {
+int lireEntier(const char *message) {
     int x;
     int r;
     while (1) {
@@ -50,7 +50,7 @@ static int lireEntier(const char *message) {
     }
 }
 
-static int lireEntierEntre(const char *message, int min, int max) {
+int lireEntierEntre(const char *message, int min, int max) {
     int x = lireEntier(message);
     while (!finEntree && (x < min || x > max)) {
         printf("Valeur attendue entre %d et %d.\n", min, max);
@@ -62,7 +62,7 @@ static int lireEntierEntre(const char *message, int min, int max) {
     return x;
 }
 
-static float lireReelPositif(const char *message) {
+float lireReelPositif(const char *message) {
     float x;
     int r;
     while (1) {
@@ -80,7 +80,7 @@ static float lireReelPositif(const char *message) {
     }
 }
 
-static void lireTexte(const char *message, char *dest, int taille) {
+void lireTexte(const char *message, char *dest, int taille) {
     int i;
     dest[0] = '\0';
     while (!finEntree && dest[0] == '\0') {
@@ -102,7 +102,7 @@ static void lireTexte(const char *message, char *dest, int taille) {
     }
 }
 
-static Date lireDate(const char *message) {
+Date lireDate(const char *message) {
     Date d;
     int r;
     while (1) {
@@ -121,13 +121,13 @@ static Date lireDate(const char *message) {
     }
 }
 
-static CodePanne lireCodePanne(void) {
+CodePanne lireCodePanne(void) {
     printf("Codes : 0 Electrique | 1 Mecanique | 2 Hydraulique | 3 Logiciel | 4 Autre\n");
     return (CodePanne)lireEntierEntre("Code de panne : ", 0, 4);
 }
 
 /* ================== Sauvegarde / liberation ================== */
-static void sauvegarderTout(void) {
+void sauvegarderTout(void) {
     sauvegarderEquipements(parc);
     sauvegarderTechniciens(techs);
     sauvegarderDemandes(demandes);
@@ -135,7 +135,7 @@ static void sauvegarderTout(void) {
     sauvegarderPlans(plans);
 }
 
-static void libererTout(void) {
+void libererTout(void) {
     libererFilePriorite(&fp);
     libererpile(pileOp);
     libererPlans(plans);
@@ -159,7 +159,7 @@ static void libererTout(void) {
 }
 
 /* ================== 1. Equipements ================== */
-static void menuEquipements(void) {
+void menuEquipements(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- EQUIPEMENTS ---\n");
@@ -209,7 +209,7 @@ static void menuEquipements(void) {
 }
 
 /* ================== 2. Techniciens ================== */
-static void menuTechniciens(void) {
+void menuTechniciens(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- TECHNICIENS ---\n");
@@ -255,7 +255,7 @@ static void menuTechniciens(void) {
 }
 
 /* ================== 3. Demandes ================== */
-static void menuDemandes(void) {
+void menuDemandes(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- DEMANDES ---\n");
@@ -302,7 +302,7 @@ static void menuDemandes(void) {
 }
 
 /* ================== 4. Interventions ================== */
-static void menuInterventions(void) {
+void menuInterventions(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- INTERVENTIONS ---\n");
@@ -334,7 +334,7 @@ static void menuInterventions(void) {
 }
 
 /* ================== 5. Retards (A+) ================== */
-static void menuRetards(void) {
+void menuRetards(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- RETARDS ET ESCALADE (A+) ---\n");
@@ -353,7 +353,7 @@ static void menuRetards(void) {
 }
 
 /* ================== 6. Preventif (C+) ================== */
-static void menuPreventif(void) {
+void menuPreventif(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- MAINTENANCE PREVENTIVE (C+) ---\n");
@@ -420,7 +420,7 @@ static void menuPreventif(void) {
 }
 
 /* ================== 7. Statistiques ================== */
-static void menuStatistiques(void) {
+void menuStatistiques(void) {
     int choix = -1;
     while (!finEntree && choix != 0) {
         printf("\n--- STATISTIQUES ---\n");

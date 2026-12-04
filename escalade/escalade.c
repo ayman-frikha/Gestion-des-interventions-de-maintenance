@@ -5,8 +5,8 @@
 #include "../file des intervention/intervention.h"
 #include "../equipment/equipements.h"
 
-static const int jours[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
-static const int delais[4] = {1, 3, 7, 14};
+const int jours[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+const int delais[4] = {1, 3, 7, 14};
 int estbissextile(int a){
     return a%4==0 ; 
 }
