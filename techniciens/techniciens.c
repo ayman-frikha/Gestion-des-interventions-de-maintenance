@@ -323,3 +323,62 @@ bool cloturerIntervention(Pile *pileOp,noeuddemande *listeDemandes,noeudtech *li
            op->id, op->duree, op->cout);
     return true;
 }
+
+void sauvegarderOperations(Pile *p) {
+    FILE *f = fopen(FICHIER_OPERATIONS, "w");
+    if (f == NULL) {
+        printf("Erreur d'ouverture du fichier.\n");
+        return;
+    }
+
+    if (p != NULL) {
+        operationnoeud *aux = p->sommet;
+        while (aux != NULL) {
+            Operation op = aux->data;
+            fprintf(f, "%d|%d|%d|%d|%d|%d %d %d|%d %d %d|%f|%f|%s\n",
+                    op.id, op.idDemande, op.idEquipement, op.idTechnicien,
+                    op.code,
+                    op.debut.jour, op.debut.mois, op.debut.annee,
+                    op.fin.jour, op.fin.mois, op.fin.annee,
+                    op.duree, op.cout, op.rapport);
+            aux = aux->suivant;
+        }
+    }
+
+    fclose(f);
+}
+
+Pile *chargerOperations(void) {
+    Pile *p = pileinit();
+    FILE *f = fopen(FICHIER_OPERATIONS, "r");
+    if (f == NULL) {
+        return p; 
+    }
+
+    Pile *temp = pileinit();
+    Operation op;
+    int code;
+
+    while (fscanf(f, "%d|%d|%d|%d|%d|%d %d %d|%d %d %d|%f|%f|%199[^\n]\n",
+                  &op.id, &op.idDemande, &op.idEquipement, &op.idTechnicien,
+                  &code,
+                  &op.debut.jour, &op.debut.mois, &op.debut.annee,
+                  &op.fin.jour, &op.fin.mois, &op.fin.annee,
+                  &op.duree, &op.cout, op.rapport) == 14) {
+        op.code = (CodePanne)code;
+        empiler(temp, op);
+    }
+
+    fclose(f);
+
+    while (!pileestvide(temp)) {
+        Operation *top = depiler(temp);
+        if (top != NULL) {
+            empiler(p, *top);
+            free(top);
+        }
+    }
+    libererpile(temp);
+
+    return p;
+}
