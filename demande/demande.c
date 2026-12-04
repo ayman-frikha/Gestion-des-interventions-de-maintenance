@@ -192,3 +192,62 @@ bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc
         E->etat = EN_SERVICE;
     return true;
 }
+
+void sauvegarderDemandes(noeuddemande *listeDemandes) {
+    FILE *f = fopen(FICHIER_DEMANDES, "w");
+    if (f == NULL) {
+        printf("Erreur d'ouverture du fichier.\n");
+        return;
+    }
+
+    noeuddemande *aux = listeDemandes;
+    while (aux != NULL) {
+        if (aux->demande != NULL) {
+            Demande *d = aux->demande;
+            fprintf(f, "%d|%d|%d|%d|%d|%d|%d|%d %d %d|%d %d %d|%s\n",
+                    d->id, d->idEquipement, d->gravite,
+                    (int)d->priorite, (int)d->code,
+                    d->nbSignalements, (int)d->statut,
+                    d->dateDemande.jour, d->dateDemande.mois, d->dateDemande.annee,
+                    d->echeance.jour, d->echeance.mois, d->echeance.annee,
+                    d->description);
+        }
+        aux = aux->suivant;
+    }
+
+    fclose(f);
+}
+noeuddemande *chargerDemandes(void) {
+    FILE *f = fopen(FICHIER_DEMANDES, "r");
+    if (f == NULL) {
+        return NULL;
+    }
+
+    noeuddemande *tete = NULL;
+    int id, idEq, grav, prio, code, nbSig, statut;
+    int dj, dm, da, ej, em, ea;
+    char desc[200];
+
+    while (fscanf(f, "%d|%d|%d|%d|%d|%d|%d|%d %d %d|%d %d %d|%199[^\n]\n",
+                  &id, &idEq, &grav, &prio, &code, &nbSig, &statut,
+                  &dj, &dm, &da, &ej, &em, &ea, desc) == 14) {
+        Demande *d = malloc(sizeof(Demande));
+        if (d == NULL) break;
+
+        d->id = id;
+        d->idEquipement = idEq;
+        d->gravite = grav;
+        d->priorite = (Priorite)prio;
+        d->code = (CodePanne)code;
+        d->nbSignalements = nbSig;
+        d->statut = (StatutDemande)statut;
+        d->dateDemande = (Date){dj, dm, da};
+        d->echeance = (Date){ej, em, ea};
+        strcpy(d->description, desc);
+
+        ajouterDemande(&tete, d);
+    }
+
+    fclose(f);
+    return tete;
+}

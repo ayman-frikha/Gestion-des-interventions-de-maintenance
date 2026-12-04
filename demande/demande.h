@@ -16,4 +16,7 @@ Demande *creerDemande(noeudeq *parc, noeuddemande **listeDemandes, FilePriorite 
                       int idEquipement, CodePanne code, int gravite,
                       const char *description, Date dateDemande);
 bool annulerDemande(noeuddemande *listeDemandes, FilePriorite *fp, noeudeq *parc, int idDemande);
+#define FICHIER_DEMANDES "demandes.txt"
+void sauvegarderDemandes(noeuddemande *listeDemandes);
+noeuddemande *chargerDemandes(void);
 #endif
