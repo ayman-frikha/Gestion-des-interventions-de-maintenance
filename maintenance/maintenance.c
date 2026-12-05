@@ -33,7 +33,9 @@ float calculerMTBF(Pile *operations, int idEquipement){
     operationnoeud *courant = operations->sommet;
 
     while (courant != NULL && nombre < 1000) {
-        if (courant->data.idEquipement == idEquipement) {
+
+        if (courant->data.idEquipement == idEquipement
+            && courant->data.code != PREVENTIVE) {
             dates[nombre] = totaljourdate(courant->data.debut);
             nombre++;
         }
@@ -41,7 +43,7 @@ float calculerMTBF(Pile *operations, int idEquipement){
     }
 
     if (nombre < 2)
-        return -1.0f;                       /* pas assez d'interventions */
+        return -1.0f;                       
 
     for (int i = 0; i < nombre - 1; i++) {
         for (int j = i + 1; j < nombre; j++) {
@@ -60,6 +62,68 @@ float calculerMTBF(Pile *operations, int idEquipement){
     return (float)ecartTotal / (nombre - 1);
 }
 
+float calculerGraviteMoyenne(Pile *operations, noeuddemande *demandes, int idEquipement, CodePanne code){
+    if (operations == NULL) return -1.0f;
+
+    int sommeGravite = 0;
+    int nombre = 0;
+    operationnoeud *courant = operations->sommet;
+
+    while (courant != NULL) {
+        if (courant->data.idEquipement == idEquipement && courant->data.code == code) {
+            noeuddemande *nd = rechercherDemande(demandes, courant->data.idDemande);
+            if (nd != NULL && nd->demande != NULL) {
+                sommeGravite += nd->demande->gravite;
+                nombre++;
+            }
+        }
+        courant = courant->suivant;
+    }
+
+    if (nombre == 0)
+        return -1.0f;                       
+
+    return (float)sommeGravite / nombre;
+}
+
+int calculerFrequencePredictive(Pile *operations, noeuddemande *demandes, Equipement *eq){
+    if (eq == NULL) return -1;
+
+    float mtbf = calculerMTBF(operations, eq->id);
+    if (mtbf < 0.0f) {
+        return -1;
+    }
+
+  
+    float kCrit = 1.0f - 0.075f * (eq->criticite - 1);
+
+    int maxRecurrence = 0;
+    CodePanne codeDominant = AUTRE;
+    for (int c = 0; c <= 4; c++) {
+        if (detecterRecurrences(operations, eq->id, (CodePanne)c)) {
+            int n = compterPannes(operations, eq->id, (CodePanne)c);
+            if (n > maxRecurrence) {
+                maxRecurrence = n;
+                codeDominant = (CodePanne)c;
+            }
+        }
+    }
+
+    float denominateur = 1.0f;
+    if (maxRecurrence >= 2) {
+        float graviteMoyenne = calculerGraviteMoyenne(operations, demandes, eq->id, codeDominant);
+        if (graviteMoyenne < 0.0f) {
+            graviteMoyenne = 1.0f;
+        }
+        denominateur += 0.20f * (maxRecurrence - 1) + 0.10f * (graviteMoyenne - 1.0f);
+    }
+
+    int freq = (int)((mtbf * kCrit) / denominateur);
+    if (freq < 1) freq = 1;
+    if (freq > 365) freq = 365;
+    return freq;
+}
+
 noeudeq *trierParMTBF(noeudeq *equipements, Pile *operations){
     bool modification;
 
@@ -74,7 +138,6 @@ noeudeq *trierParMTBF(noeudeq *equipements, Pile *operations){
             float mtbfCourant = calculerMTBF(operations, courant->data.id);
             float mtbfSuivant = calculerMTBF(operations, courant->suivant->data.id);
 
-            /* les equipements sans donnees (-1) sont places a la fin */
             if ((mtbfCourant < 0 && mtbfSuivant >= 0)
                 || (mtbfCourant >= 0 && mtbfSuivant >= 0 && mtbfCourant > mtbfSuivant)) {
                 Equipement temporaire = courant->data;
@@ -107,7 +170,7 @@ Demande *chercherDemandePreventive(noeuddemande *demandes, int idEquipement){
     while (courant != NULL) {
         if (courant->demande != NULL &&
             courant->demande->idEquipement == idEquipement &&
-            courant->demande->code == AUTRE &&
+            courant->demande->code == PREVENTIVE &&      
             (courant->demande->statut == EN_ATTENTE || courant->demande->statut == EN_COURS))
             return courant->demande;
         courant = courant->suivant;
@@ -132,13 +195,13 @@ int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **deman
         if (totaljourdate(courant->prochaine) <= totaljourdate(dateActuelle)) {
             Equipement *eq = rechercherEquipement(parc, courant->idEquipement);
             if (eq != NULL && eq->etat != HORS_SERVICE && chercherDemandePreventive(*demandes, courant->idEquipement) == NULL) {
-                /* construite sans creerDemande : la machine reste EN_SERVICE et nbPannes ne bouge pas */
+                
                 Demande *d = malloc(sizeof(Demande));
                 d->id = genererId(*demandes);
                 d->idEquipement = courant->idEquipement;
                 strcpy(d->description, "Maintenance preventive");
                 d->gravite = 1;
-                d->code = AUTRE;
+                d->code = PREVENTIVE;                   
                 d->priorite = calculerPriorite(eq->criticite, 1);
                 d->dateDemande = dateActuelle;
                 d->echeance = calculerEcheance(dateActuelle, d->priorite);
@@ -156,12 +219,49 @@ int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **deman
 }
 
 PlanPreventif *ajouterPlan(PlanPreventif *plans, int idEquipement, int frequenceJours, Date debut){
+    PlanPreventif *courant = plans;
+    while (courant != NULL) {
+        if (courant->idEquipement == idEquipement) {
+            courant->frequenceJours = frequenceJours;
+            avancerPlan(courant, debut);
+            return plans;
+        }
+        courant = courant->suivant;
+    }
+
     PlanPreventif *p = malloc(sizeof(PlanPreventif));
     p->idEquipement = idEquipement;
     p->frequenceJours = frequenceJours;
     avancerPlan(p, debut);
     p->suivant = plans;
     return p;
+}
+
+int genererPlansAutoMTBF(PlanPreventif **plans, noeudeq *parc, Pile *operations, noeuddemande *demandes, Date dateActuelle){
+    int nombreCree = 0;
+    noeudeq *courant = parc;
+
+    while (courant != NULL) {
+        bool existe = false;
+        PlanPreventif *p = *plans;
+        while (p != NULL) {
+            if (p->idEquipement == courant->data.id) {
+                existe = true;
+                break;
+            }
+            p = p->suivant;
+        }
+
+        if (!existe && courant->data.etat != HORS_SERVICE) {
+            int freq = calculerFrequencePredictive(operations, demandes, &courant->data);
+            if (freq > 0) {
+                *plans = ajouterPlan(*plans, courant->data.id, freq, dateActuelle);
+                nombreCree++;
+            }
+        }
+        courant = courant->suivant;
+    }
+    return nombreCree;
 }
 
 void libererPlans(PlanPreventif *plans){

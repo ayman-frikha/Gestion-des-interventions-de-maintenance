@@ -22,6 +22,7 @@ const char* CodePannetotext(CodePanne cp){
     case 2: return "Hydraulique";
     case 3: return "Logiciel";
     case 4: return "Autre";
+    case 5: return "PREVENTIVE";
     default: return "Inconnu";
     }
 }

@@ -6,6 +6,8 @@
 
 int compterPannes(Pile *operations, int idEquipement, CodePanne code);
 bool detecterRecurrences(Pile *operations, int idEquipement, CodePanne code);
+float calculerGraviteMoyenne(Pile *operations, noeuddemande *demandes, int idEquipement, CodePanne code);
+int calculerFrequencePredictive(Pile *operations, noeuddemande *demandes, Equipement *eq);
 float calculerMTBF(Pile *operations, int idEquipement);
 noeudeq *trierParMTBF(noeudeq *equipements, Pile *operations);
 int verifierPlans(PlanPreventif *plans, Date dateActuelle);
@@ -18,5 +20,6 @@ void afficherPlans(PlanPreventif *plans, Date aujourdhui);
 void sauvegarderPlans(PlanPreventif *plans);
 PlanPreventif *chargerPlans(void);
 int genererPreventives(PlanPreventif *plans, noeudeq *parc, noeuddemande **demandes, FilePriorite *fp, Date dateActuelle);
+int genererPlansAutoMTBF(PlanPreventif **plans, noeudeq *parc, Pile *operations, noeuddemande *demandes, Date dateActuelle);
 
 #endif 
